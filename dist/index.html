@@ -762,6 +762,7 @@ function t(key, params = {}) {
 function tv(obj) {
   if (obj === null || obj === undefined) return '';
   if (typeof obj === 'string' || typeof obj === 'number') return String(obj);
+  if (Array.isArray(obj)) return obj[getLang() === 'fr' ? 0 : 1] ?? obj[0] ?? '';
   const lang = getLang();
   return obj[lang] ?? obj.en ?? obj.fr ?? '';
 }
