@@ -61,17 +61,28 @@ export const sfx = {
   point() { if (ctx && sfxOn()) tone(760, 0.08, null, 0.35); },
 };
 
-const MUSIC_PATTERN = [262, 330, 392, 330, 349, 440, 392, 330, 262, 392, 440, 523];
+const MUSIC_PATTERNS = {
+  'neon-dark': { notes: [262, 330, 392, 330, 349, 440, 392, 330, 262, 392, 440, 523], wave: 'triangle', bpm: 320 },
+  'cyberpunk': { notes: [220, 262, 330, 262, 294, 349, 330, 262, 220, 330, 349, 440], wave: 'sawtooth', bpm: 280 },
+  'arcade-classic': { notes: [330, 392, 494, 392, 440, 523, 494, 392, 330, 494, 523, 659], wave: 'square', bpm: 250 },
+  'white-clean': { notes: [294, 370, 440, 370, 349, 440, 494, 440, 294, 440, 494, 587], wave: 'sine', bpm: 400 },
+};
+
+function musicForTheme() {
+  const th = document.documentElement.dataset.theme || 'neon-dark';
+  return MUSIC_PATTERNS[th] || MUSIC_PATTERNS['neon-dark'];
+}
 
 export function startMusic() {
   ensureAudio();
   if (!ctx || musicTimer || !musicOn()) return;
+  const pat = musicForTheme();
   musicTimer = setInterval(() => {
-    const f = MUSIC_PATTERN[musicStep % MUSIC_PATTERN.length];
-    tone(f, 0.4, 'triangle', 0.5, 0, musicGain);
+    const f = pat.notes[musicStep % pat.notes.length];
+    tone(f, 0.4, pat.wave, 0.5, 0, musicGain);
     if (musicStep % 4 === 0) tone(f / 2, 0.5, 'sine', 0.4, 0, musicGain);
     musicStep++;
-  }, 320);
+  }, pat.bpm);
 }
 export function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
 export function refreshMusic() { if (musicOn()) startMusic(); else stopMusic(); }

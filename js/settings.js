@@ -10,7 +10,27 @@ export const settings = {
   get defaultDiff() { return store.get('set_default_diff', 'normal'); },
   get quizTime() { return store.get('set_quiz_time', 25); },
   get showScores() { return store.get('set_show_scores', true); },
+  get speedrun() { return store.get('set_speedrun', false); },
+  get autonight() { return store.get('set_autonight', false); },
 };
+
+export function effectiveTheme() {
+  const saved = store.get('set_theme', 'neon-dark');
+  if (!store.get('set_autonight', false)) return saved;
+  const h = new Date().getHours();
+  return (h >= 20 || h < 7) ? 'neon-dark' : 'white-clean';
+}
+
+let nightTimer = null;
+export function watchAutonight() {
+  if (nightTimer) return;
+  nightTimer = setInterval(() => {
+    if (!store.get('set_autonight', false)) return;
+    const th = effectiveTheme();
+    const root = document.documentElement;
+    if (root.dataset.theme !== th) applySetting('set_theme', th);
+  }, 60000);
+}
 
 export function applySetting(key, value) {
   store.set(key, value);
@@ -44,6 +64,9 @@ export function applySetting(key, value) {
       break;
     case 'set_sfx':
       break;
+    case 'set_autonight':
+      applySetting('set_theme', effectiveTheme());
+      break;
     case 'set_fullscreen':
       if (value) { document.documentElement.requestFullscreen?.().catch(() => {}); }
       else if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => {}); }
@@ -66,7 +89,9 @@ export function applyAllSettings() {
     const cur = store.get(k, null);
     applySetting(k, cur === null ? v : cur);
   }
+  if (store.get('set_autonight', false)) applySetting('set_theme', effectiveTheme());
   applyLang();
+  watchAutonight();
 }
 
 export function buildSettingsView(root, rerender) {
@@ -138,6 +163,8 @@ export function buildSettingsView(root, rerender) {
   cApp.appendChild(r);
   r = S('set.textSize'); r.appendChild(select('set_text', cur('set_text') ?? 'normal',
     [['small', t('set.text.small')], ['normal', t('set.text.normal')], ['large', t('set.text.large')]]));
+  r = S('set.autonight'); r.appendChild(toggle('set_autonight', cur('set_autonight') ?? false));
+  cApp.appendChild(r);
   cApp.appendChild(r);
 
   const cSnd = card('set.sound', '');
@@ -170,6 +197,8 @@ export function buildSettingsView(root, rerender) {
   r.appendChild(qt);
   cGp.appendChild(r);
   r = S('set.showScores'); r.appendChild(toggle('set_show_scores', cur('set_show_scores') ?? true));
+  cGp.appendChild(r);
+  r = S('set.speedrun'); r.appendChild(toggle('set_speedrun', cur('set_speedrun') ?? false));
   cGp.appendChild(r);
   cGp.appendChild(S('set.keyboard', 'set.keyboardDesc'));
 

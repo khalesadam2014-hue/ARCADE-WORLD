@@ -17,6 +17,7 @@ const ORDER = [
   'js/games/games-c.js',
   'js/games/games-d.js',
   'js/games/games-e.js',
+  'js/games/games-f.js',
   'js/games/index.js',
   'js/quiz/cats.js',
   'js/quiz/data-a.js',
@@ -66,6 +67,12 @@ html = html.replace(
   '<script type="module" src="js/main.js"></script>',
   () => `<script type="module">\n${out}\n</script>`
 );
+html = html.replace(
+  '<link rel="icon" href="assets/icon.svg" type="image/svg+xml">',
+  '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ctext y=\'.9em\' font-size=\'90\'%3E%F0%9F%95%B9%EF%B8%8F%3C/text%3E%3C/svg%3E">'
+);
+html = html.replace(/<link rel="manifest"[^>]*>\s*/, '')
+  .replace(/<link rel="apple-touch-icon"[^>]*>\s*/, '');
 
 mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
 writeFileSync(path.join(ROOT, 'dist/index.html'), html);

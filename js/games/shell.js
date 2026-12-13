@@ -158,6 +158,7 @@ export class GameShell {
     this.paused = false;
     this.score = 0;
     this.setScore(0);
+    this.startSpeedrun();
     this.hideOverlays();
     this.playBtn.disabled = true;
     this.pauseBtn.disabled = false;
@@ -184,11 +185,27 @@ export class GameShell {
     if (this.running || this.controller) this.start();
   }
 
+  startSpeedrun() {
+    this.stopSpeedrun();
+    if (!settings.speedrun) return;
+    this._t0 = Date.now();
+    this.timeEl.textContent = '\u23f1 0.0s';
+    this._srTimer = setInterval(() => {
+      if (this.paused || !this.running) return;
+      this.timeEl.textContent = '\u23f1 ' + ((Date.now() - this._t0) / 1000).toFixed(1) + 's';
+    }, 100);
+  }
+
+  stopSpeedrun() {
+    if (this._srTimer) { clearInterval(this._srTimer); this._srTimer = null; }
+  }
+
   end(score, win = false) {
     if (!this.running) return;
     this.running = false;
     this.paused = false;
     this.stopLoop();
+    this.stopSpeedrun();
     const isRec = setBest(this.game.id, score);
     this.bestEl.textContent = `${t('game.best')}: ${getBest(this.game.id)}`;
     recordGame(this.game.id, tv(this.game.name), score, win);
@@ -216,6 +233,7 @@ export class GameShell {
 
   destroy() {
     this.destroyController();
+    this.stopSpeedrun();
     this.running = false;
     window.removeEventListener('keydown', this._kd);
     window.removeEventListener('keyup', this._ku);

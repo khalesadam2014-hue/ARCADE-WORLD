@@ -141,3 +141,7 @@ window.addEventListener('naw:gameend', e => {
 applyAllSettings();
 applyLang();
 route();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}

@@ -95,6 +95,11 @@ export const BADGES = [
   { id: 'collector', icon: '🎮', name: { fr: 'Collectionneur', en: 'Collector', ar: 'جامع' }, desc: { fr: 'Jouer à 16 jeux différents', en: 'Play 16 different games', ar: 'العب 16 لعبة مختلفة' }, test: p => new Set((p.history || []).filter(h => !h.quiz).map(h => h.g)).size >= 16 },
   { id: 'quiz50', icon: '🎯', name: { fr: 'Puits de science', en: 'Brainiac', ar: 'عالم عظيم' }, desc: { fr: 'Terminer 50 quiz', en: 'Finish 50 quizzes', ar: 'أكمل 50 كويزات' }, test: p => p.quizPlayed >= 50 },
   { id: 'streak7', icon: '🔥', name: { fr: 'Fidèle', en: 'Loyal', ar: 'وفي' }, desc: { fr: 'Récompense quotidienne 7 jours de suite', en: '7-day daily reward streak', ar: 'مكافأة يومية 7 أيام' }, test: p => (p.streak || 0) >= 7 },
+  { id: 'level15', icon: '\ud83c\udf1f', name: { fr: 'Niveau 15', en: 'Level 15', ar: '\u0627\u0644\u0645\u0633\u062a\u0648\u0649 15' }, desc: { fr: 'Atteindre le niveau 15', en: 'Reach level 15', ar: '\u0627\u0648\u0635\u0644 \u0644\u0644\u0645\u0633\u062a\u0648\u0649 15' }, test: p => levelFor(p.xp) >= 15 },
+  { id: 'wins50', icon: '\ud83d\udc8e', name: { fr: 'Titan', en: 'Titan', ar: '\u0639\u0645\u0644\u0627\u0642' }, desc: { fr: 'Gagner 50 parties', en: 'Win 50 games', ar: '\u0627\u0641\u0632 50 \u0623\u0644\u0639\u0627\u0628' }, test: p => p.wins >= 50 },
+  { id: 'allrounder', icon: '\ud83c\udfae', name: { fr: 'Polyvalent', en: 'All-Rounder', ar: '\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u0645\u0648\u0627\u0647\u0628' }, desc: { fr: 'Jouer \u00e0 24 jeux diff\u00e9rents', en: 'Play 24 different games', ar: '\u0627\u0644\u0639\u0628 24 \u0644\u0639\u0628\u0629 \u0645\u062e\u062a\u0644\u0641\u0629' }, test: p => new Set((p.history || []).filter(h => !h.quiz).map(h => h.g)).size >= 24 },
+  { id: 'tourney', icon: '\ud83c\udfc6', name: { fr: 'Troph\u00e9e', en: 'Trophy', ar: '\u0643\u0623\u0633' }, desc: { fr: 'Remporter un tournoi', en: 'Win a tournament', ar: '\u0627\u0641\u0632 \u0628\u0637\u0648\u0644\u0629' }, test: () => store.get('tourney_wins', 0) >= 1 },
+  { id: 'played100', icon: '\ud83d\udca0', name: { fr: 'Centurion', en: 'Centurion', ar: '\u0642\u0646\u0637\u0648\u0631' }, desc: { fr: 'Jouer 100 parties', en: 'Play 100 games', ar: '\u0627\u0644\u0639\u0628 100 \u0644\u0639\u0628\u0629' }, test: p => p.played >= 100 },
 ];
 
 function perfectQuiz() {

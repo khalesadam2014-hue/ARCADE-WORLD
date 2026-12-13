@@ -5,6 +5,7 @@ import {
   getProfile, saveProfile, addXp, xpBounds, AVATARS, BADGES,
   getUnlockedBadges, getBest,
 } from './profile.js';
+import { GAMES } from './games/index.js';
 import { CATEGORIES } from './quiz/data.js';
 
 export function buildProfileView(root) {
@@ -34,6 +35,27 @@ export function buildProfileView(root) {
   [[p.played, t('prof.played')], [p.wins, t('prof.wins')], [p.quizPlayed, t('prof.played2')], [p.quizTotal ? Math.round(p.quizCorrect / p.quizTotal * 100) + '%' : '—', t('prof.avg')]]
     .forEach(([v, l]) => stats.appendChild(el('div', 'card stat-box', `<div class="v">${v}</div><div class="l">${l}</div>`)));
   view.appendChild(stats);
+
+  const actions = el('div', 'btn-row');
+  actions.style.justifyContent = 'flex-start';
+  const shareBtn = el('button', 'btn ghost', '\ud83d\udce4 ' + t('prof.share'));
+  shareBtn.addEventListener('click', () => shareStats(p));
+  const cardBtn = el('button', 'btn ghost', '\ud83d\udcbc ' + t('prof.card'));
+  cardBtn.addEventListener('click', () => exportPlayerCard(p));
+  actions.append(shareBtn, cardBtn);
+  view.appendChild(actions);
+
+  if ((p.history || []).length >= 3) {
+    view.appendChild(el('h3', 'section-title', '\ud83d\udcc8 ' + t('prof.activity')));
+    const graphCard = el('div', 'card');
+    const cv = document.createElement('canvas');
+    cv.width = 560; cv.height = 130;
+    cv.style.cssText = 'width:100%;max-width:560px;display:block;margin:0 auto;';
+    graphCard.appendChild(cv);
+    view.appendChild(graphCard);
+    drawActivity(cv, p);
+  }
+
 
   view.appendChild(el('h3', 'section-title', '🏅 ' + t('prof.badges')));
   const unlocked = getUnlockedBadges();
@@ -144,6 +166,104 @@ function openEdit(root) {
 
   view.appendChild(card);
   root.appendChild(view);
+}
+
+function drawActivity(cv, p) {
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const days = [];
+  const now = new Date();
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    days.push(d.toISOString().slice(0, 10));
+  }
+  const plays = days.map(d => (p.history || []).filter(h => new Date(h.d).toISOString().slice(0, 10) === d).length);
+  const wins = days.map(d => (p.history || []).filter(h => h.w && new Date(h.d).toISOString().slice(0, 10) === d).length);
+  const max = Math.max(1, ...plays);
+  const bw = W / 14;
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent') || '#7c6cff';
+  const good = getComputedStyle(document.documentElement).getPropertyValue('--good') || '#54e39b';
+  plays.forEach((n, i) => {
+    const h = (n / max) * (H - 30);
+    ctx.fillStyle = accent.trim();
+    ctx.globalAlpha = .55;
+    ctx.fillRect(i * bw + bw * 0.18, H - 16 - h, bw * 0.64, h);
+    ctx.globalAlpha = 1;
+    if (wins[i]) {
+      const wh = (wins[i] / max) * (H - 30);
+      ctx.fillStyle = good.trim();
+      ctx.fillRect(i * bw + bw * 0.55, H - 16 - wh, bw * 0.2, wh);
+    }
+    ctx.fillStyle = 'rgba(160,170,220,.8)';
+    ctx.font = '10px sans-serif';
+    if (n) ctx.fillText(String(n), i * bw + bw * 0.3, H - 20 - h);
+  });
+}
+
+function shareStats(p) {
+  const xb = xpBounds(p.xp);
+  const bests = GAMES.map(g => ({ n: tv(g.name), v: getBest(g.id) })).filter(b => b.v > 0).sort((a, b) => b.v - a.v).slice(0, 3);
+  const lines = [
+    '\ud83c\udfae ' + p.pseudo + ' \u2014 NEON ARCADE WORLD',
+    '\u2b50 ' + t('prof.level') + ' ' + xb.lvl + ' \u00b7 ' + p.xp + ' XP',
+    '\ud83c\udfc6 ' + p.wins + ' / ' + p.played + ' ' + t('prof.played'),
+  ];
+  bests.forEach(b => lines.push('\u2022 ' + b.n + ': ' + b.v));
+  const txt = lines.join('\n');
+  const done = () => toast(t('prof.shareOk'));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+
+function fallbackCopy(txt, done) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.cssText = 'position:fixed;opacity:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) {}
+  ta.remove();
+}
+
+function exportPlayerCard(p) {
+  const xb = xpBounds(p.xp);
+  const cv = document.createElement('canvas');
+  cv.width = 640; cv.height = 360;
+  const ctx = cv.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 640, 360);
+  grad.addColorStop(0, '#0d1128');
+  grad.addColorStop(1, '#2a1a5e');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 640, 360);
+  ctx.strokeStyle = 'rgba(148,138,255,.5)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(14, 14, 612, 332);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 64px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(p.avatar, 320, 116);
+  ctx.font = '800 34px sans-serif';
+  ctx.fillText(p.pseudo, 320, 176);
+  ctx.font = '600 20px sans-serif';
+  ctx.fillStyle = '#a2aad9';
+  ctx.fillText('NEON ARCADE WORLD', 320, 208);
+  ctx.fillStyle = '#f2f4ff';
+  ctx.font = '700 22px sans-serif';
+  ctx.fillText(t('prof.level') + ' ' + xb.lvl + '  \u00b7  ' + p.xp + ' XP', 320, 248);
+  ctx.font = '600 18px sans-serif';
+  ctx.fillStyle = '#a2aad9';
+  ctx.fillText(t('prof.played') + ': ' + p.played + '   \u00b7   ' + t('prof.wins') + ': ' + p.wins, 320, 282);
+  const bests = GAMES.map(g => ({ n: tv(g.name), v: getBest(g.id) })).filter(b => b.v > 0).sort((a, b) => b.v - a.v).slice(0, 3);
+  ctx.fillStyle = '#ff8cf0';
+  ctx.font = '700 17px sans-serif';
+  ctx.fillText(bests.map(b => b.n + ' ' + b.v).join('   \u2022   '), 320, 318);
+  const a = document.createElement('a');
+  a.href = cv.toDataURL('image/png');
+  a.download = 'neon-arcade-profil.png';
+  a.click();
+  toast(t('prof.cardOk'));
 }
 
 function escape(s) {

@@ -17,7 +17,7 @@ export function toggleFav(id) {
 export function challengeOfTheDay() {
   const rnd = seededRandom('challenge-' + todayKey());
   const g = GAMES[Math.floor(rnd() * GAMES.length)];
-  const targets = { reaction: 1500, flappy: 5, '2048': 200, minesweeper: 100, memory: 300, tictactoe: 50, numberguess: 100, colorchallenge: 60, simon: 30, pong: 7, breakout: 100, snake: 20 };
+  const targets = { reaction: 1500, flappy: 5, '2048': 200, minesweeper: 100, memory: 300, tictactoe: 50, numberguess: 100, colorchallenge: 60, simon: 30, pong: 7, breakout: 100, snake: 20, wordle: 300, typing: 200, aim: 150, rhythm: 1500 };
   return { game: g, target: targets[g.id] || 50, key: 'challenge_' + todayKey() };
 }
 
