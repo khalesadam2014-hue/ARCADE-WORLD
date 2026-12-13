@@ -179,8 +179,8 @@ export function buildSettingsView(root, rerender) {
 
   const cData = card('set.data', '');
   const dataRow = document.createElement('div');
-  dataRow.className = 'overlay row';
-  dataRow.style.flexWrap = 'wrap';
+  dataRow.className = 'btn-row';
+  dataRow.style.justifyContent = 'flex-start';
   const expBtn = document.createElement('button');
   expBtn.className = 'btn ghost';
   expBtn.textContent = '⬇️ ' + t('set.export');

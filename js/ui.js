@@ -21,7 +21,7 @@ export function confirmModal(message, onYes) {
   const bg = el('div', 'modal-bg');
   const m = el('div', 'modal');
   m.appendChild(el('p', '', message));
-  const row = el('div', 'overlay row');
+  const row = el('div', 'btn-row');
   row.style.marginTop = '16px';
   const yes = el('button', 'btn danger', t('confirm.yes'));
   const no = el('button', 'btn ghost', t('confirm.no'));

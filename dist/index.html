@@ -422,6 +422,10 @@ input[type="range"]{accent-color:var(--accent);width:140px;}
 @keyframes toastIn{from{opacity:0;transform:translateX(40px);}}
 @keyframes toastOut{to{opacity:0;transform:translateX(40px);}}
 
+/* Button rows (never use .overlay outside .stage) */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;}
+button.card{position:relative;}
+
 /* Modal */
 #modal-root .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:150;
   display:flex;align-items:center;justify-content:center;padding:20px;}
@@ -566,6 +570,10 @@ html.no-anim .splash-logo,html.no-anim .splash-btn{animation:none;}
 .c4-cell.p1{background:#ff4757;box-shadow:inset 0 -4px 8px rgba(0,0,0,.35),0 0 12px rgba(255,71,87,.5);}
 .c4-cell.p2{background:#ffd32a;box-shadow:inset 0 -4px 8px rgba(0,0,0,.35),0 0 12px rgba(255,211,42,.5);}
 .c4-cell:hover{box-shadow:0 0 10px var(--accent);}
+html[dir="rtl"] .rev-item{border-left:none;border-right:4px solid var(--border);}
+html[dir="rtl"] .rev-item.ok{border-right-color:var(--good,#3ddc84);}
+html[dir="rtl"] .rev-item.ko{border-right-color:var(--bad,#ff5470);}
+html[dir="rtl"] .rev-item.skipped{border-right-color:#ffb300;}
 
 </style>
 </head>
@@ -1043,7 +1051,7 @@ function confirmModal(message, onYes) {
   const bg = el('div', 'modal-bg');
   const m = el('div', 'modal');
   m.appendChild(el('p', '', message));
-  const row = el('div', 'overlay row');
+  const row = el('div', 'btn-row');
   row.style.marginTop = '16px';
   const yes = el('button', 'btn danger', t('confirm.yes'));
   const no = el('button', 'btn ghost', t('confirm.no'));
@@ -1335,8 +1343,8 @@ function buildSettingsView(root, rerender) {
 
   const cData = card('set.data', '');
   const dataRow = document.createElement('div');
-  dataRow.className = 'overlay row';
-  dataRow.style.flexWrap = 'wrap';
+  dataRow.className = 'btn-row';
+  dataRow.style.justifyContent = 'flex-start';
   const expBtn = document.createElement('button');
   expBtn.className = 'btn ghost';
   expBtn.textContent = '⬇️ ' + t('set.export');
@@ -5442,8 +5450,8 @@ function runQuiz(root, cat, diff, challenge) {
     const summary = el('p', '', `${t('quiz.good')}: <b style="color:var(--good)">${correct}/${total}</b>
       ${challenge ? `<span class="pill gold">⚡ ${challenge ? t('quiz.challenge').split(' ')[0] : ''}</span>` : ''}
       ${isRec ? `<div class="new-record" style="margin-top:8px">${t('quiz.newRecord')}</div>` : ''}`);
-    const row = el('div', 'overlay row');
-    row.style.justifyContent = 'center';
+    const row = el('div', 'btn-row');
+    row.style.marginTop = '6px';
     const replay = el('button', 'btn', t('quiz.replay'));
     replay.addEventListener('click', () => { sfx.click(); runQuiz(root, cat, diff, challenge); });
     const backBtn = el('button', 'btn ghost', t('quiz.back'));
@@ -6024,8 +6032,7 @@ function openDuel(root, g, n1, n2) {
     }
     board.innerHTML = '';
     const msg = el('div', 'duel-result', winner === 0 ? t('duel.tie') : (winner === 1 ? n1 : n2) + ' ' + t('duel.winsRound'));
-    const row = el('div', 'overlay row');
-    row.style.justifyContent = 'center';
+    const row = el('div', 'btn-row');
     const again = el('button', 'btn', t('duel.rematch'));
     again.addEventListener('click', () => { sfx.click(); arena.innerHTML = ''; updateHead(); g.run(arena, n1, n2, endRound); });
     const back = el('button', 'btn ghost', t('duel.back'));

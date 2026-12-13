@@ -238,8 +238,8 @@ function runQuiz(root, cat, diff, challenge) {
     const summary = el('p', '', `${t('quiz.good')}: <b style="color:var(--good)">${correct}/${total}</b>
       ${challenge ? `<span class="pill gold">⚡ ${challenge ? t('quiz.challenge').split(' ')[0] : ''}</span>` : ''}
       ${isRec ? `<div class="new-record" style="margin-top:8px">${t('quiz.newRecord')}</div>` : ''}`);
-    const row = el('div', 'overlay row');
-    row.style.justifyContent = 'center';
+    const row = el('div', 'btn-row');
+    row.style.marginTop = '6px';
     const replay = el('button', 'btn', t('quiz.replay'));
     replay.addEventListener('click', () => { sfx.click(); runQuiz(root, cat, diff, challenge); });
     const backBtn = el('button', 'btn ghost', t('quiz.back'));

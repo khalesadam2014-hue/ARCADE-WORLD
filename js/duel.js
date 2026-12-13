@@ -84,8 +84,7 @@ function openDuel(root, g, n1, n2) {
     }
     board.innerHTML = '';
     const msg = el('div', 'duel-result', winner === 0 ? t('duel.tie') : (winner === 1 ? n1 : n2) + ' ' + t('duel.winsRound'));
-    const row = el('div', 'overlay row');
-    row.style.justifyContent = 'center';
+    const row = el('div', 'btn-row');
     const again = el('button', 'btn', t('duel.rematch'));
     again.addEventListener('click', () => { sfx.click(); arena.innerHTML = ''; updateHead(); g.run(arena, n1, n2, endRound); });
     const back = el('button', 'btn ghost', t('duel.back'));
