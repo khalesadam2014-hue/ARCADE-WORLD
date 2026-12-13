@@ -14,20 +14,20 @@
 }
 html[data-theme="neon-dark"]{
   --bg:#05060f;
-  --bg2:#0a0d21;
-  --panel:rgba(16,20,45,.82);
-  --panel2:rgba(24,30,66,.9);
-  --border:rgba(120,110,255,.28);
-  --text:#e8ecff;
-  --muted:#8b93c8;
+  --bg2:#0d1128;
+  --panel:rgba(28,34,78,.94);
+  --panel2:rgba(40,48,102,.96);
+  --border:rgba(148,138,255,.5);
+  --text:#f2f4ff;
+  --muted:#a2aad9;
   --accent:#7c4dff;
   --accent2:#ff4dd8;
   --accent3:#00e5ff;
   --good:#00e676;
   --bad:#ff5252;
   --warn:#ffc400;
-  --card-glow:0 0 0 1px rgba(124,77,255,.35), 0 8px 30px rgba(124,77,255,.22);
-  --card-glow-hover:0 0 22px rgba(0,229,255,.45), 0 0 44px rgba(255,77,216,.25);
+  --card-glow:0 0 0 1px rgba(148,138,255,.45), 0 8px 30px rgba(124,77,255,.3);
+  --card-glow-hover:0 0 26px rgba(0,229,255,.55), 0 0 48px rgba(255,77,216,.3);
   --btn-bg:linear-gradient(135deg,#7c4dff,#00e5ff);
   --btn-text:#fff;
   --shadow:0 10px 40px rgba(0,0,0,.55);
@@ -66,10 +66,10 @@ html[data-theme="white-clean"]{
 }
 html[data-theme="arcade-classic"]{
   --bg:#100b03;
-  --bg2:#1c1206;
-  --panel:rgba(38,24,8,.92);
-  --panel2:rgba(52,34,12,.94);
-  --border:#8a5a12;
+  --bg2:#241806;
+  --panel:rgba(56,37,13,.95);
+  --panel2:rgba(72,48,17,.96);
+  --border:#b97c1e;
   --text:#ffe8c2;
   --muted:#c99f5d;
   --accent:#ffb300;
@@ -92,12 +92,12 @@ html[data-theme="arcade-classic"]{
 }
 html[data-theme="cyberpunk"]{
   --bg:#070210;
-  --bg2:#12042a;
-  --panel:rgba(28,6,52,.85);
-  --panel2:rgba(44,10,80,.9);
-  --border:rgba(0,255,229,.3);
-  --text:#eafcff;
-  --muted:#7f8fc0;
+  --bg2:#150532;
+  --panel:rgba(42,11,80,.92);
+  --panel2:rgba(58,16,108,.94);
+  --border:rgba(0,255,229,.45);
+  --text:#eefcff;
+  --muted:#95a5d8;
   --accent:#00fff0;
   --accent2:#ff00e6;
   --accent3:#8a2be2;
@@ -2736,7 +2736,7 @@ const guessGame = {
     input.min = 1; input.max = cfg.max;
     input.style.cssText = 'background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-size:1.1rem;width:160px;text-align:center;';
     const btn = el('button', 'btn', '✔');
-    const row = el('div', 'overlay row');
+    const row = el('div', 'btn-row');
     row.append(input, btn);
     const log = el('div', 'history-list');
     log.style.width = 'min(92%,420px)';
@@ -3774,7 +3774,7 @@ const cannonGame = {
             if (!down && charging && !ball) {
               charging = false;
               const rad = -angle * Math.PI / 180;
-              ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: -Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
+              ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
               sfx.bounce();
             }
           }
@@ -3784,7 +3784,7 @@ const cannonGame = {
           if (charging && !ball) {
             charging = false;
             const rad = -angle * Math.PI / 180;
-            ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: -Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
+            ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
             sfx.bounce();
           }
         });
@@ -4269,7 +4269,7 @@ const archeryGame = {
       start() {
         reset();
         shell.onKey((e, down) => { if (e.key === ' ' && down) act(); });
-        shell.stage.addEventListener('pointerdown', act);
+        shell.stage.onpointerdown = act;
         cancelAnimationFrame(raf);
         loop();
       },
@@ -4603,7 +4603,7 @@ const highlowGame = {
     curCard.style.cssText = 'width:110px;aspect-ratio:3/4;font-size:2rem;';
     const nxtCard = el('div', 'ttt-cell', '?');
     nxtCard.style.cssText = 'width:110px;aspect-ratio:3/4;font-size:2rem;opacity:.75;';
-    const row = el('div', 'overlay row');
+    const row = el('div', 'btn-row');
     const up = el('button', 'btn', '⬆️ ' + ({ fr: 'Plus haut', en: 'Higher', ar: 'أعلى' }[curLang()]));
     const down = el('button', 'btn ghost', '⬇️ ' + ({ fr: 'Plus bas', en: 'Lower', ar: 'أقل' }[curLang()]));
     row.append(up, down);
@@ -4676,7 +4676,7 @@ const bjGame = {
     const mRow = el('div', '', '');
     mRow.style.cssText = 'display:flex;gap:6px;font-size:1.6rem;min-height:44px;';
     const result = el('div', 'quiz-q', '');
-    const row = el('div', 'overlay row');
+    const row = el('div', 'btn-row');
     const hit = el('button', 'btn', '🎯 ' + ({ fr: 'Tirer', en: 'Hit', ar: 'سحب' }[curLang()]));
     const stand = el('button', 'btn ghost', '✋ ' + ({ fr: 'Rester', en: 'Stand', ar: 'توقف' }[curLang()]));
     row.append(hit, stand);

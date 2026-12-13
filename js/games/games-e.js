@@ -214,7 +214,7 @@ const archeryGame = {
       start() {
         reset();
         shell.onKey((e, down) => { if (e.key === ' ' && down) act(); });
-        shell.stage.addEventListener('pointerdown', act);
+        shell.stage.onpointerdown = act;
         cancelAnimationFrame(raf);
         loop();
       },
@@ -548,7 +548,7 @@ const highlowGame = {
     curCard.style.cssText = 'width:110px;aspect-ratio:3/4;font-size:2rem;';
     const nxtCard = el('div', 'ttt-cell', '?');
     nxtCard.style.cssText = 'width:110px;aspect-ratio:3/4;font-size:2rem;opacity:.75;';
-    const row = el('div', 'overlay row');
+    const row = el('div', 'btn-row');
     const up = el('button', 'btn', '⬆️ ' + ({ fr: 'Plus haut', en: 'Higher', ar: 'أعلى' }[curLang()]));
     const down = el('button', 'btn ghost', '⬇️ ' + ({ fr: 'Plus bas', en: 'Lower', ar: 'أقل' }[curLang()]));
     row.append(up, down);
@@ -621,7 +621,7 @@ const bjGame = {
     const mRow = el('div', '', '');
     mRow.style.cssText = 'display:flex;gap:6px;font-size:1.6rem;min-height:44px;';
     const result = el('div', 'quiz-q', '');
-    const row = el('div', 'overlay row');
+    const row = el('div', 'btn-row');
     const hit = el('button', 'btn', '🎯 ' + ({ fr: 'Tirer', en: 'Hit', ar: 'سحب' }[curLang()]));
     const stand = el('button', 'btn ghost', '✋ ' + ({ fr: 'Rester', en: 'Stand', ar: 'توقف' }[curLang()]));
     row.append(hit, stand);

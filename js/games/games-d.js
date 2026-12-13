@@ -793,7 +793,7 @@ const cannonGame = {
             if (!down && charging && !ball) {
               charging = false;
               const rad = -angle * Math.PI / 180;
-              ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: -Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
+              ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
               sfx.bounce();
             }
           }
@@ -803,7 +803,7 @@ const cannonGame = {
           if (charging && !ball) {
             charging = false;
             const rad = -angle * Math.PI / 180;
-            ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: -Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
+            ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
             sfx.bounce();
           }
         });

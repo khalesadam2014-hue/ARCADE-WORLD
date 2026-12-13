@@ -104,7 +104,7 @@ const guessGame = {
     input.min = 1; input.max = cfg.max;
     input.style.cssText = 'background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-size:1.1rem;width:160px;text-align:center;';
     const btn = el('button', 'btn', '✔');
-    const row = el('div', 'overlay row');
+    const row = el('div', 'btn-row');
     row.append(input, btn);
     const log = el('div', 'history-list');
     log.style.width = 'min(92%,420px)';
