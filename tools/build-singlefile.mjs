@@ -14,15 +14,19 @@ const ORDER = [
   'js/games/games-a.js',
   'js/games/games-b.js',
   'js/games/games-c.js',
+  'js/games/games-d.js',
+  'js/games/games-e.js',
   'js/games/index.js',
   'js/quiz/cats.js',
   'js/quiz/data-a.js',
   'js/quiz/data-b.js',
+  'js/quiz/data-c.js',
   'js/quiz/data.js',
   'js/quiz/quiz.js',
   'js/home.js',
   'js/profile-view.js',
   'js/leaderboard.js',
+  'js/duel.js',
   'js/main.js',
 ];
 
@@ -31,6 +35,7 @@ const DYNAMIC = [
   ["import('./audio.js').then(a => a.sfx.good())", "Promise.resolve({ sfx }).then(a => a.sfx.good())"],
   ["import('./settings.js').then(m => {\n    m.applySetting('set_theme', v);\n    document.dispatchEvent(new CustomEvent('settingschange'));\n  })", "Promise.resolve({ applySetting }).then(m => {\n    m.applySetting('set_theme', v);\n    document.dispatchEvent(new CustomEvent('settingschange'));\n  })"],
   ["import('./profile.js').then(m => m.addXp(50))", "Promise.resolve({ addXp }).then(m => m.addXp(50))"],
+  ["import('./ui.js').then(({ toast }) => ", "Promise.resolve({ toast }).then(({ toast }) => "],
 ];
 
 let out = '';

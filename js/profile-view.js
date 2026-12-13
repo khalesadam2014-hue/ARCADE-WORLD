@@ -1,4 +1,4 @@
-import { t, tv } from './i18n.js';
+import { t, tv, getLang } from './i18n.js';
 import { el, toast } from './ui.js';
 import { sfx } from './audio.js';
 import {

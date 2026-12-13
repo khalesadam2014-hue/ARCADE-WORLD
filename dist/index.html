@@ -458,10 +458,128 @@ html[dir="rtl"] #toast-root{right:auto;left:22px;}
   .score-bar{gap:10px;font-size:.8rem;}
 }
 
+/* ===== Spectacular UI: splash, confetti, cabinet frame, duels, review ===== */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,#14082e 0%,#050211 70%);cursor:pointer;
+  transition:opacity .6s ease,visibility .6s;}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.splash-inner{text-align:center;padding:20px;animation:splashIn .7s ease both;}
+@keyframes splashIn{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.splash-glow{position:absolute;inset:0;background:
+  radial-gradient(circle at 30% 30%,rgba(124,77,255,.25),transparent 45%),
+  radial-gradient(circle at 70% 65%,rgba(0,229,255,.18),transparent 45%);pointer-events:none;}
+.splash-logo{font-size:5rem;filter:drop-shadow(0 0 30px #7c4dff) drop-shadow(0 0 60px #00e5ff);
+  animation:bob 2.4s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.splash-title{font-size:clamp(1.8rem,6vw,3.4rem);letter-spacing:.14em;margin:12px 0 6px;color:#fff;
+  text-shadow:0 0 8px #7c4dff,0 0 24px #00e5ff,0 0 48px #ff4dd8;}
+.splash-title b{color:#ff4dd8;}
+.splash-tag{color:#9f7bff;letter-spacing:.35em;font-size:.72rem;margin-bottom:26px;}
+.splash-btn{font-size:1.05rem;padding:14px 34px;border-radius:14px;
+  animation:coinPulse 1.4s ease-in-out infinite;}
+@keyframes coinPulse{0%,100%{box-shadow:0 0 12px rgba(255,230,0,.5);}50%{box-shadow:0 0 34px rgba(255,230,0,.95);}}
+.confetti-canvas{position:fixed;inset:0;z-index:9998;pointer-events:none;}
+
+html[data-theme="arcade-classic"] #splash{background:radial-gradient(ellipse at center,#0d1a0d 0%,#030803 70%);}
+html[data-theme="white-clean"] #splash{background:radial-gradient(ellipse at center,#eef1ff 0%,#dfe4ff 70%);}
+html[data-theme="white-clean"] .splash-title{color:#20265c;text-shadow:none;}
+html[data-theme="cyberpunk"] #splash{background:radial-gradient(ellipse at center,#041418 0%,#01070c 70%);}
+
+/* Arcade cabinet frame around game stage */
+#view-root:has(.stage) .game-head,
+.game-wrap{position:relative;}
+.stage{position:relative;border-radius:18px;}
+body[data-view="game"] .stage{box-shadow:0 0 0 3px var(--border),0 0 0 6px var(--panel),
+  0 0 30px rgba(124,77,255,.35),0 18px 50px rgba(0,0,0,.5);}
+body[data-view="game"] .stage::before{content:'';position:absolute;inset:-10px;border-radius:22px;
+  background:linear-gradient(120deg,rgba(124,77,255,.35),rgba(0,229,255,.25),rgba(255,77,216,.35));
+  z-index:-1;filter:blur(14px);opacity:.5;animation:cabGlow 3.2s ease-in-out infinite;}
+@keyframes cabGlow{0%,100%{opacity:.4;}50%{opacity:.75;}}
+html[data-theme="white-clean"] body[data-view="game"] .stage{box-shadow:0 8px 30px rgba(60,70,120,.18);}
+html[data-theme="white-clean"] body[data-view="game"] .stage::before{display:none;}
+
+/* Card hover shine + lift */
+.card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;}
+button.card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 18px rgba(124,77,255,.28);
+  border-color:var(--accent);}
+button.card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.13) 46%,transparent 60%);
+  background-size:250% 250%;background-position:120% 0;transition:background-position .6s ease;}
+button.card:hover::after{background-position:-40% 0;}
+.hero{position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:-40%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 65%,rgba(124,77,255,.14) 75%,transparent 85%);
+  animation:heroSweep 7s linear infinite;}
+@keyframes heroSweep{to{transform:rotate(360deg);}}
+html[data-theme="white-clean"] .hero::before{display:none;}
+html.no-anim .hero::before,html.no-anim body[data-view="game"] .stage::before,
+html.no-anim .splash-logo,html.no-anim .splash-btn{animation:none;}
+
+/* Quiz lifelines + review */
+.quiz-help{display:flex;gap:8px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap;}
+.quiz-help .btn:disabled{opacity:.35;cursor:not-allowed;}
+.quiz-opt.removed{opacity:.22;text-decoration:line-through;pointer-events:none;}
+.quiz-review{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;}
+.rev-item{padding:12px 14px;border-left:4px solid var(--border);}
+.rev-item.ok{border-left-color:var(--good,#3ddc84);}
+.rev-item.ko{border-left-color:var(--bad,#ff5470);}
+.rev-item.skipped{border-left-color:#ffb300;opacity:.85;}
+.rev-q{font-weight:600;margin-bottom:6px;}
+.rev-a{font-size:.9rem;color:var(--muted);}
+.rev-a.good{color:var(--good,#3ddc84);}
+.rev-exp{font-size:.85rem;color:var(--muted);margin-top:6px;font-style:italic;}
+
+/* Duels */
+.duel-setup{margin-bottom:16px;}
+.duel-names{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.duel-name{flex:1;min-width:140px;padding:11px 14px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);font-size:1rem;}
+.duel-vs{font-weight:800;font-size:1.15rem;color:var(--accent);letter-spacing:.1em;}
+.duel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;
+  font-size:1.02rem;flex-wrap:wrap;}
+.duel-head b{color:var(--accent);font-size:1.25rem;}
+.duel-mid{color:var(--muted);font-size:.85rem;}
+.duel-arena{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;text-align:center;}
+.duel-info{font-size:1.05rem;font-weight:600;}
+.duel-info.go{color:var(--good,#3ddc84);font-size:1.6rem;animation:popIn .3s ease;}
+@keyframes popIn{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+.duel-result{font-size:1.4rem;font-weight:800;margin-bottom:8px;
+  background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.duel-halves{display:flex;gap:12px;width:100%;max-width:560px;}
+.duel-half{flex:1;padding:52px 12px;font-size:1.15rem;font-weight:800;border-radius:16px;cursor:pointer;
+  border:2px solid var(--border);background:var(--panel);color:var(--text);transition:transform .1s,box-shadow .2s;}
+.duel-half small{display:block;font-size:.8rem;color:var(--muted);margin-top:8px;}
+.duel-half:active{transform:scale(.97);}
+.duel-half.left:hover{box-shadow:0 0 22px rgba(61,220,132,.4);}
+.duel-half.right:hover{box-shadow:0 0 22px rgba(255,84,112,.4);}
+.duel-score{font-size:1.2rem;}
+.duel-math-q{font-size:2.2rem;font-weight:800;letter-spacing:.05em;}
+.duel-math-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:420px;}
+.duel-math-opts .quiz-opt{justify-content:center;}
+
+/* Connect Four (duel) */
+.c4-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:var(--panel);
+  padding:10px;border-radius:14px;border:1px solid var(--border);width:100%;max-width:480px;}
+.c4-cell{aspect-ratio:1;border-radius:50%;border:2px solid var(--border);background:var(--bg);
+  cursor:pointer;transition:background .15s,box-shadow .15s;min-width:0;padding:0;}
+.c4-cell.p1{background:#ff4757;box-shadow:inset 0 -4px 8px rgba(0,0,0,.35),0 0 12px rgba(255,71,87,.5);}
+.c4-cell.p2{background:#ffd32a;box-shadow:inset 0 -4px 8px rgba(0,0,0,.35),0 0 12px rgba(255,211,42,.5);}
+.c4-cell:hover{box-shadow:0 0 10px var(--accent);}
+
 </style>
 </head>
 <body>
 <canvas id="fx-canvas" aria-hidden="true"></canvas>
+<div id="splash">
+  <div class="splash-inner">
+    <div class="splash-glow" aria-hidden="true"></div>
+    <div class="splash-logo">🕹️</div>
+    <h1 class="splash-title">NEON <b>ARCADE</b> WORLD</h1>
+    <p class="splash-tag">32 GAMES · 300 QUIZ QUESTIONS · 4 THEMES</p>
+    <button id="splash-btn" class="btn splash-btn">INSERT COIN 🪙</button>
+  </div>
+</div>
 <div id="app">
   <header id="topbar">
     <button class="icon-btn" id="menu-toggle" aria-label="Menu">☰</button>
@@ -473,6 +591,7 @@ html[dir="rtl"] #toast-root{right:auto;left:22px;}
       <a href="#home" data-i18n="nav.home">Accueil</a>
       <a href="#games" data-i18n="nav.games">Jeux</a>
       <a href="#quiz" data-i18n="nav.quiz">Quiz World</a>
+      <a href="#duel" data-i18n="nav.duel">⚔️ Duel</a>
       <a href="#leaderboard" data-i18n="nav.leaderboard">Classement</a>
     </nav>
     <div class="topbar-actions">
@@ -562,7 +681,7 @@ const DICT = {
     'nav.search': 'Rechercher un jeu…', 'nav.backHome': "⌂ Retour à l'accueil",
     'theme.neonDark': 'Neon Dark', 'theme.whiteClean': 'White Clean', 'theme.arcadeClassic': 'Arcade Classic', 'theme.cyberpunk': 'Cyberpunk',
     'hero.title': 'Bienvenue dans NEON ARCADE WORLD',
-    'hero.sub': '12 mini-jeux jouables, 200 questions de quiz, 4 thèmes, récompenses quotidiennes et progression. Tout fonctionne, tout est sauvegardé localement.',
+    'hero.sub': '32 mini-jeux jouables, 300 questions de quiz, 4 thèmes, duels entre amis, récompenses quotidiennes et progression. Tout fonctionne, tout est sauvegardé localement.',
     'hero.cta': '🎮 Jouer maintenant', 'hero.quizCta': '🧠 Quiz World',
     'home.popular': '🔥 Jeux populaires', 'home.all': '🎯 Tous les mini-jeux', 'home.quiz': '🧠 Quiz World',
     'home.records': '🏆 Mes records', 'home.news': '✨ Nouveautés', 'home.favorites': '⭐ Mes favoris',
@@ -570,7 +689,7 @@ const DICT = {
     'home.noNews': 'Aucune nouveauté pour le moment — lancez votre première partie !',
     'cat.all': 'Tous', 'cat.arcade': 'Arcade', 'cat.reflex': 'Réflexes', 'cat.memory': 'Mémoire',
     'cat.logic': 'Logique', 'cat.strategy': 'Stratégie', 'cat.solo': 'Détente',
-    'quiz.title': 'QUIZ WORLD', 'quiz.sub': '10 catégories, 200 questions originales, 3 niveaux de difficulté et un mode défi.',
+    'quiz.title': 'QUIZ WORLD', 'quiz.sub': '10 catégories, 300 questions originales, 3 niveaux de difficulté, mode défi et jokers.',
     'quiz.chooseCat': 'Choisissez une catégorie', 'quiz.questions': 'questions',
     'quiz.diff': 'Difficulté', 'quiz.easy': 'Facile', 'quiz.medium': 'Moyen', 'quiz.hard': 'Difficile', 'quiz.all': 'Toutes',
     'quiz.challenge': '⚡ Mode défi (−50 % de temps, XP ×2)', 'quiz.start': 'Démarrer le quiz',
@@ -618,6 +737,23 @@ const DICT = {
     'toast.xpGain': '+{xp} XP', 'toast.levelUp': '🎉 Niveau {n} atteint !',
     'toast.badgeUnlock': '🏅 Badge débloqué : {name}',
     'games.found': '{n} jeu(x) trouvé(s)', 'games.none': 'Aucun jeu ne correspond à votre recherche.',
+    'nav.duel': '⚔️ Duel',
+    'duel.title': 'Arène de duels', 'duel.sub': 'Affrontez un ami sur le même écran : réflexes, Tic-Tac-Toe, Puissance 4 et calcul mental. Chaque manche gagnée rapporte 15 XP !',
+    'duel.p1': 'Joueur 1', 'duel.p2': 'Joueur 2', 'duel.p1Default': 'Joueur 1', 'duel.p2Default': 'Joueur 2',
+    'duel.choose': 'Choisissez une épreuve', 'duel.round': 'Manche', 'duel.winsRound': 'gagne la manche !',
+    'duel.tie': 'Match nul !', 'duel.rematch': '⚔️ Revanche', 'duel.back': '← Arène', 'duel.turn': 'à vous de jouer',
+    'duel.gReaction': 'Duel de réflexes', 'duel.gReactionDesc': 'Premier à appuyer gagne · touche A vs L',
+    'duel.gTtt': 'Tic-Tac-Toe', 'duel.gTttDesc': 'Alignez 3 symboles',
+    'duel.gC4': 'Puissance 4', 'duel.gC4Desc': 'Alignez 4 jetons',
+    'duel.gMath': 'Duel de calcul', 'duel.gMathDesc': 'Calcul mental, premier à 5 points',
+    'duel.reactionWait': 'Attendez le GO…', 'duel.reactionGo': 'GO !',
+    'duel.reactionEarly': 'Trop tôt ! L’adversaire marque la manche.',
+    'duel.reactionWin': '{ms} ms — bien joué !',
+    'duel.mathDesc': 'À tour de rôle : bonne réponse = 1 point, mauvaise = 1 point à l’adversaire. Premier à 5.',
+    'set.data': '💾 Données', 'set.export': 'Exporter la sauvegarde', 'set.import': 'Importer une sauvegarde',
+    'set.exportOk': 'Sauvegarde téléchargée', 'set.importOk': 'Sauvegarde importée ({n} éléments). Rechargement…',
+    'set.importBad': 'Fichier de sauvegarde invalide',
+    'quiz.skip': 'Passer', 'quiz.review': 'Bilan du quiz', 'quiz.skipped': 'Question passée',
     'confirm.yes': 'Oui, supprimer', 'confirm.no': 'Annuler',
   },
   en: {
@@ -625,7 +761,7 @@ const DICT = {
     'nav.search': 'Search a game…', 'nav.backHome': '⌂ Back to home',
     'theme.neonDark': 'Neon Dark', 'theme.whiteClean': 'White Clean', 'theme.arcadeClassic': 'Arcade Classic', 'theme.cyberpunk': 'Cyberpunk',
     'hero.title': 'Welcome to NEON ARCADE WORLD',
-    'hero.sub': '12 playable mini-games, 200 quiz questions, 4 themes, daily rewards and progression. Everything works, everything is saved locally.',
+    'hero.sub': '32 playable mini-games, 300 quiz questions, 4 themes, local duels, daily rewards and progression. Everything works, everything is saved locally.',
     'hero.cta': '🎮 Play now', 'hero.quizCta': '🧠 Quiz World',
     'home.popular': '🔥 Popular games', 'home.all': '🎯 All mini-games', 'home.quiz': '🧠 Quiz World',
     'home.records': '🏆 My records', 'home.news': '✨ New & recent', 'home.favorites': '⭐ My favorites',
@@ -633,7 +769,7 @@ const DICT = {
     'home.noNews': 'Nothing new yet — start your first game!',
     'cat.all': 'All', 'cat.arcade': 'Arcade', 'cat.reflex': 'Reflex', 'cat.memory': 'Memory',
     'cat.logic': 'Logic', 'cat.strategy': 'Strategy', 'cat.solo': 'Casual',
-    'quiz.title': 'QUIZ WORLD', 'quiz.sub': '10 categories, 200 original questions, 3 difficulty levels and a challenge mode.',
+    'quiz.title': 'QUIZ WORLD', 'quiz.sub': '10 categories, 300 original questions, 3 difficulty levels, challenge mode and lifelines.',
     'quiz.chooseCat': 'Choose a category', 'quiz.questions': 'questions',
     'quiz.diff': 'Difficulty', 'quiz.easy': 'Easy', 'quiz.medium': 'Medium', 'quiz.hard': 'Hard', 'quiz.all': 'All',
     'quiz.challenge': '⚡ Challenge mode (−50% time, ×2 XP)', 'quiz.start': 'Start quiz',
@@ -681,6 +817,23 @@ const DICT = {
     'toast.xpGain': '+{xp} XP', 'toast.levelUp': '🎉 Level {n} reached!',
     'toast.badgeUnlock': '🏅 Badge unlocked: {name}',
     'games.found': '{n} game(s) found', 'games.none': 'No game matches your search.',
+    'nav.duel': '⚔️ Duel',
+    'duel.title': 'Duel Arena', 'duel.sub': 'Challenge a friend on the same screen: reflexes, Tic-Tac-Toe, Connect Four and mental math. Each round won earns 15 XP!',
+    'duel.p1': 'Player 1', 'duel.p2': 'Player 2', 'duel.p1Default': 'Player 1', 'duel.p2Default': 'Player 2',
+    'duel.choose': 'Choose an event', 'duel.round': 'Round', 'duel.winsRound': 'wins the round!',
+    'duel.tie': "It's a tie!", 'duel.rematch': '⚔️ Rematch', 'duel.back': '← Arena', 'duel.turn': "it's your turn",
+    'duel.gReaction': 'Reaction duel', 'duel.gReactionDesc': 'First to press wins · key A vs L',
+    'duel.gTtt': 'Tic-Tac-Toe', 'duel.gTttDesc': 'Get 3 in a row',
+    'duel.gC4': 'Connect Four', 'duel.gC4Desc': 'Line up 4 discs',
+    'duel.gMath': 'Math duel', 'duel.gMathDesc': 'Mental math, first to 5 points',
+    'duel.reactionWait': 'Wait for GO…', 'duel.reactionGo': 'GO!',
+    'duel.reactionEarly': 'Too early! Opponent takes the round.',
+    'duel.reactionWin': '{ms} ms — well played!',
+    'duel.mathDesc': 'Take turns: correct = 1 point, wrong = 1 point to your opponent. First to 5.',
+    'set.data': '💾 Data', 'set.export': 'Export save', 'set.import': 'Import save',
+    'set.exportOk': 'Save downloaded', 'set.importOk': 'Save imported ({n} items). Reloading…',
+    'set.importBad': 'Invalid save file',
+    'quiz.skip': 'Skip', 'quiz.review': 'Quiz review', 'quiz.skipped': 'Question skipped',
     'confirm.yes': 'Yes, delete', 'confirm.no': 'Cancel',
   },
   ar: {
@@ -696,7 +849,7 @@ const DICT = {
     'home.noNews': 'لا جديد بعد — ابدأ أول لعبة لك!',
     'cat.all': 'الكل', 'cat.arcade': 'أركيد', 'cat.reflex': 'ردود الفعل', 'cat.memory': 'الذاكرة',
     'cat.logic': 'منطق', 'cat.strategy': 'استراتيجية', 'cat.solo': 'ترفيه',
-    'quiz.title': 'عالم الكويز', 'quiz.sub': '10 فئات، 200 سؤال أصلي، 3 مستويات صعوبة ووضع التحدي.',
+    'quiz.title': 'عالم الكويز', 'quiz.sub': '10 فئات، 300 سؤال أصلي، 3 مستويات صعوبة، وضع التحدي والمساعدات.',
     'quiz.chooseCat': 'اختر فئة', 'quiz.questions': 'أسئلة',
     'quiz.diff': 'الصعوبة', 'quiz.easy': 'سهل', 'quiz.medium': 'متوسط', 'quiz.hard': 'صعب', 'quiz.all': 'الكل',
     'quiz.challenge': '⚡ وضع التحدي (وقت أقل بـ50٪، خبرة ×2)', 'quiz.start': 'ابدأ الكويز',
@@ -744,6 +897,23 @@ const DICT = {
     'toast.xpGain': '+{xp} خبرة', 'toast.levelUp': '🎉 وصلت إلى المستوى {n}!',
     'toast.badgeUnlock': '🏅 شارة جديدة: {name}',
     'games.found': '{n} لعبة', 'games.none': 'لا توجد لعبة تطابق بحثك.',
+    'nav.duel': '⚔️ مبارزة',
+    'duel.title': 'ساحة المبارزات', 'duel.sub': 'تحدَّ صديقك على نفس الشاشة: ردود الفعل، إكس-أو، أربعة على التوالي والحساب الذهني. كل جولة تربحها تمنحك 15 خبرة!',
+    'duel.p1': 'اللاعب 1', 'duel.p2': 'اللاعب 2', 'duel.p1Default': 'اللاعب 1', 'duel.p2Default': 'اللاعب 2',
+    'duel.choose': 'اختر التحدي', 'duel.round': 'جولة', 'duel.winsRound': 'يفوز بالجولة!',
+    'duel.tie': 'تعادل!', 'duel.rematch': '⚔️ مباراة أخرى', 'duel.back': '← الساحة', 'duel.turn': 'دورك الآن',
+    'duel.gReaction': 'مبارزة ردود الفعل', 'duel.gReactionDesc': 'الأول الذي يضغط يفوز · مفتاح A ضد L',
+    'duel.gTtt': 'إكس-أو', 'duel.gTttDesc': 'اصنع 3 في صف',
+    'duel.gC4': 'أربعة على التوالي', 'duel.gC4Desc': 'صف 4 قطع',
+    'duel.gMath': 'مبارزة الحساب', 'duel.gMathDesc': 'حساب ذهني، أول من يصل إلى 5',
+    'duel.reactionWait': 'انتظر إشارة البدء…', 'duel.reactionGo': 'ابدأ!',
+    'duel.reactionEarly': 'مبكر جداً! الخصم يفوز بالجولة.',
+    'duel.reactionWin': '{ms} م.ث — أحسنت!',
+    'duel.mathDesc': 'بالتبادل: إجابة صحيحة = نقطة، خاطئة = نقطة للخصم. أول من يصل إلى 5.',
+    'set.data': '💾 البيانات', 'set.export': 'تصدير الحفظ', 'set.import': 'استيراد حفظ',
+    'set.exportOk': 'تم تنزيل الحفظ', 'set.importOk': 'تم استيراد الحفظ ({n} عنصراً). جارٍ إعادة التحميل…',
+    'set.importBad': 'ملف حفظ غير صالح',
+    'quiz.skip': 'تخطي', 'quiz.review': 'مراجعة الكويز', 'quiz.skipped': 'تم تخطي السؤال',
     'confirm.yes': 'نعم، احذف', 'confirm.no': 'إلغاء',
   },
 };
@@ -889,6 +1059,51 @@ function confirmModal(message, onYes) {
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+const confetti = (() => {
+  let active = 0;
+  function burst(x = 0.5, y = 0.35, count = 140) {
+    if (document.documentElement.classList.contains('no-anim')) return;
+    const cv = document.createElement('canvas');
+    cv.className = 'confetti-canvas';
+    cv.width = innerWidth; cv.height = innerHeight;
+    document.body.appendChild(cv);
+    const c = cv.getContext('2d');
+    active++;
+    const theme = document.documentElement.dataset.theme;
+    const colors = theme === 'cyberpunk' ? ['#00fff0', '#ff00e6', '#8a2be2', '#ffe600']
+      : theme === 'arcade-classic' ? ['#ffb300', '#ff5a00', '#38d430', '#ffe600']
+      : theme === 'white-clean' ? ['#5a6cff', '#00a8a8', '#e85a8a', '#ffb300']
+      : ['#7c4dff', '#00e5ff', '#ff4dd8', '#ffe600'];
+    const pieces = [];
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 4 + Math.random() * 9;
+      pieces.push({
+        x: x * cv.width, y: y * cv.height,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 5,
+        w: 5 + Math.random() * 6, h: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+        color: colors[i % colors.length],
+      });
+    }
+    let frames = 0;
+    (function loop() {
+      c.clearRect(0, 0, cv.width, cv.height);
+      for (const p of pieces) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vx *= 0.985; p.rot += p.vr;
+        c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
+        c.fillStyle = p.color;
+        c.globalAlpha = Math.max(0, 1 - frames / 130);
+        c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        c.restore();
+      }
+      if (++frames < 140) requestAnimationFrame(loop);
+      else { cv.remove(); active--; }
+    })();
+  }
+  return { burst, get busy() { return active > 0; } };
+})();
 
 const particles = (() => {
   let canvas, c2d, parts = [], running = false, raf = null;
@@ -1118,6 +1333,61 @@ function buildSettingsView(root, rerender) {
     [['fr', 'Français'], ['en', 'English'], ['ar', 'العربية']]));
   cLang.appendChild(r);
 
+  const cData = card('set.data', '');
+  const dataRow = document.createElement('div');
+  dataRow.className = 'overlay row';
+  dataRow.style.flexWrap = 'wrap';
+  const expBtn = document.createElement('button');
+  expBtn.className = 'btn ghost';
+  expBtn.textContent = '⬇️ ' + t('set.export');
+  expBtn.addEventListener('click', () => {
+    const data = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('naw_')) data[k] = localStorage.getItem(k);
+      }
+    } catch (e) {}
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'neon-arcade-world-sauvegarde.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    Promise.resolve({ toast }).then(({ toast }) => toast(t('set.exportOk')));
+  });
+  const impBtn = document.createElement('button');
+  impBtn.className = 'btn ghost';
+  impBtn.textContent = '⬆️ ' + t('set.import');
+  const impInput = document.createElement('input');
+  impInput.type = 'file';
+  impInput.accept = 'application/json,.json';
+  impInput.style.display = 'none';
+  impBtn.addEventListener('click', () => { sfx.click(); impInput.click(); });
+  impInput.addEventListener('change', () => {
+    const f = impInput.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const data = JSON.parse(rd.result);
+        let n = 0;
+        for (const [k, v] of Object.entries(data)) {
+          if (k.startsWith('naw_') && typeof v === 'string') { localStorage.setItem(k, v); n++; }
+        }
+        if (!n) throw new Error('empty');
+        Promise.resolve({ toast }).then(({ toast }) => toast(t('set.importOk', { n })));
+        setTimeout(() => location.reload(), 900);
+      } catch (e) {
+        Promise.resolve({ toast }).then(({ toast }) => toast(t('set.importBad')));
+      }
+    };
+    rd.readAsText(f);
+  });
+  dataRow.append(expBtn, impBtn, impInput);
+  cData.appendChild(dataRow);
+
   const danger = document.createElement('div');
   danger.className = 'card set-card';
   danger.style.gridColumn = '1/-1';
@@ -1145,7 +1415,7 @@ const AVATARS = ['🦊', '🐼', '🐸', '🦄', '🐲', '👾', '🤖', '🐙',
 const DEFAULT_PROFILE = {
   pseudo: 'Joueur', avatar: '🦊', xp: 0, played: 0, wins: 0,
   quizPlayed: 0, quizCorrect: 0, quizTotal: 0,
-  history: [], created: Date.now(),
+  history: [], created: Date.now(), streak: 0,
 };
 
 function getProfile() {
@@ -1228,6 +1498,10 @@ const BADGES = [
   { id: 'snakemaster', icon: '🐍', name: { fr: 'Maître Serpent', en: 'Snake Master', ar: 'سيد الأفعى' }, desc: { fr: '50 points à Snake', en: 'Score 50 in Snake', ar: '50 نقطة في الأفعى' }, test: () => getBest('snake') >= 50 },
   { id: 'brickmaster', icon: '🧱', name: { fr: 'Casse-briques', en: 'Brick Breaker', ar: 'حاطط الطوب' }, desc: { fr: 'Vaincre Breakout', en: 'Beat Breakout', ar: 'اكسبريك بريك آوت' }, test: () => getBest('breakout') >= 440 },
   { id: 'flappy10', icon: '🐦', name: { fr: 'Envolée', en: 'Flyer', ar: 'طائر' }, desc: { fr: '10 obstacles à Flappy', en: 'Pass 10 pipes in Flappy', ar: '10 عقبات في فلابي' }, test: () => getBest('flappy') >= 10 },
+  { id: 'duelist', icon: '⚔️', name: { fr: 'Duéliste', en: 'Duelist', ar: 'مبارز' }, desc: { fr: 'Gagner un duel', en: 'Win a duel', ar: 'افز مباربة' }, test: () => store.get('duel_wins', 0) >= 1 },
+  { id: 'collector', icon: '🎮', name: { fr: 'Collectionneur', en: 'Collector', ar: 'جامع' }, desc: { fr: 'Jouer à 16 jeux différents', en: 'Play 16 different games', ar: 'العب 16 لعبة مختلفة' }, test: p => new Set((p.history || []).filter(h => !h.quiz).map(h => h.g)).size >= 16 },
+  { id: 'quiz50', icon: '🎯', name: { fr: 'Puits de science', en: 'Brainiac', ar: 'عالم عظيم' }, desc: { fr: 'Terminer 50 quiz', en: 'Finish 50 quizzes', ar: 'أكمل 50 كويزات' }, test: p => p.quizPlayed >= 50 },
+  { id: 'streak7', icon: '🔥', name: { fr: 'Fidèle', en: 'Loyal', ar: 'وفي' }, desc: { fr: 'Récompense quotidienne 7 jours de suite', en: '7-day daily reward streak', ar: 'مكافأة يومية 7 أيام' }, test: p => (p.streak || 0) >= 7 },
 ];
 
 function perfectQuiz() {
@@ -1259,6 +1533,7 @@ function claimDaily() {
   const xp = 20 + Math.min(30, streak * 5);
   store.set('daily_last', today);
   store.set('daily_streak', streak);
+  saveProfile({ ...getProfile(), streak });
   addXp(xp, true);
   checkBadges();
   return { ok: true, xp, streak };
@@ -2697,8 +2972,1861 @@ const simonGame = {
 
 const REFLEX_GAMES = [reactionGame, guessGame, colorGame, simonGame];
 
+/* ===== js/games/games-d.js ===== */
+function themeCols() {
+  const s = getComputedStyle(document.documentElement);
+  return {
+    bg: s.getPropertyValue('--bg2').trim() || '#111',
+    accent: s.getPropertyValue('--accent').trim() || '#7c4dff',
+    accent2: s.getPropertyValue('--accent2').trim() || '#ff4dd8',
+    accent3: s.getPropertyValue('--accent3').trim() || '#00e5ff',
+    good: s.getPropertyValue('--good').trim() || '#0e6',
+    bad: s.getPropertyValue('--bad').trim() || '#f44',
+    text: s.getPropertyValue('--text').trim() || '#fff',
+    warn: s.getPropertyValue('--warn').trim() || '#fc0',
+  };
+}
+
+/* ============ TETRIS ============ */
+const tetrisGame = {
+  id: 'tetris', icon: '🟦', cat: 'logic',
+  name: { fr: 'Tetris', en: 'Tetris', ar: 'تيتريس' },
+  desc: { fr: 'Empilez les pièces et complétez des lignes pour marquer un maximum de points.', en: 'Stack pieces and clear lines to score as many points as possible.', ar: 'رتّب القطع وأكمل الصفوف لتحقيق أكبر عدد من النقاط.' },
+  help: { fr: '← → déplacer · ↑ / espace : pivoter · ↓ accélérer', en: '← → move · ↑ / space: rotate · ↓ speed up', ar: '← → تحريك · ↑ / مسافة: تدوير · ↓ تسريع' },
+  create(shell) {
+    const COLS = 10, ROWS = 18, CS = 24;
+    const W = COLS * CS, H = ROWS * CS;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const SHAPES = [
+      { c: '#00e5ff', m: [[1, 1, 1, 1]] },
+      { c: '#ffc400', m: [[1, 1], [1, 1]] },
+      { c: '#7c4dff', m: [[0, 1, 0], [1, 1, 1]] },
+      { c: '#00e676', m: [[0, 1, 1], [1, 1, 0]] },
+      { c: '#ff5252', m: [[1, 1, 0], [0, 1, 1]] },
+      { c: '#ff9f43', m: [[1, 0, 0], [1, 1, 1]] },
+      { c: '#4dd0e1', m: [[0, 0, 1], [1, 1, 1]] },
+    ];
+    let grid, piece, nextPiece, px, py, acc, drop, over, lines;
+    const speed = { easy: 520, normal: 380, hard: 240 }[shell.diff];
+
+    function spawn() {
+      piece = nextPiece || SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      nextPiece = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      px = Math.floor(COLS / 2) - 1; py = 0;
+      if (collide(px, py, piece.m)) { over = true; shell.end(shell.score, false); }
+    }
+    function collide(x, y, m) {
+      for (let r = 0; r < m.length; r++) for (let c = 0; c < m[r].length; c++) {
+        if (!m[r][c]) continue;
+        const nx = x + c, ny = y + r;
+        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+        if (ny >= 0 && grid[ny][nx]) return true;
+      }
+      return false;
+    }
+    function lock() {
+      piece.m.forEach((row, r) => row.forEach((v, c) => { if (v && py + r >= 0) grid[py + r][px + c] = piece.c; }));
+      let cleared = 0;
+      grid = grid.filter(row => { if (row.every(Boolean)) { cleared++; return false; } return true; });
+      while (grid.length < ROWS) grid.unshift(Array(COLS).fill(null));
+      if (cleared) {
+        lines += cleared;
+        shell.setScore(shell.score + [0, 100, 300, 500, 800][cleared]);
+        sfx.good();
+      } else sfx.click();
+      spawn();
+    }
+    function rotate(m) {
+      const res = m[0].map((_, i) => m.map(r => r[i]).reverse());
+      return collide(px, py, res) ? m : res;
+    }
+    function move(dx) { if (!collide(px + dx, py, piece.m)) px += dx; }
+    function update(dt) {
+      if (over) return;
+      acc += dt * 16.67;
+      const eff = downHeld ? speed / 8 : speed;
+      if (acc >= eff) {
+        acc = 0;
+        if (!collide(px, py + 1, piece.m)) py++;
+        else lock();
+      }
+      draw();
+    }
+    function draw() {
+      ctx.fillStyle = '#0a0d21';
+      ctx.fillRect(0, 0, W, H);
+      grid.forEach((row, r) => row.forEach((c, i) => {
+        if (c) { ctx.fillStyle = c; ctx.fillRect(i * CS + 1, r * CS + 1, CS - 2, CS - 2); }
+      }));
+      piece.m.forEach((row, r) => row.forEach((v, c) => {
+        if (v && py + r >= 0) {
+          ctx.fillStyle = piece.c;
+          ctx.shadowBlur = 8; ctx.shadowColor = piece.c;
+          ctx.fillRect((px + c) * CS + 1, (py + r) * CS + 1, CS - 2, CS - 2);
+          ctx.shadowBlur = 0;
+        }
+      }));
+      shell.timeEl.textContent = `📄 ${lines}`;
+    }
+    let downHeld = false;
+    return {
+      start() {
+        grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        nextPiece = null; acc = 0; over = false; lines = 0; downHeld = false;
+        shell.setScore(0);
+        shell.onKey((e, down) => {
+          if (over) return;
+          const k = e.key.toLowerCase();
+          if (e.key === 'ArrowLeft' && down) move(-1);
+          if (e.key === 'ArrowRight' && down) move(1);
+          if ((e.key === 'ArrowUp' || e.key === ' ') && down) { piece.m = rotate(piece.m); sfx.bounce(); }
+          downHeld = e.key === 'ArrowDown' && down;
+        });
+        if ('ontouchstart' in window) {
+          shell.dpad(shell.host, d => {
+            if (over) return;
+            if (d === 'left') move(-1);
+            if (d === 'right') move(1);
+            if (d === 'down') { if (!collide(px, py + 1, piece.m)) py++; else lock(); }
+            if (d === 'up') { piece.m = rotate(piece.m); sfx.bounce(); }
+          });
+        }
+        spawn();
+        shell.loop(update);
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ SPACE INVADERS ============ */
+const invadersGame = {
+  id: 'invaders', icon: '👾', cat: 'arcade',
+  name: { fr: 'Space Invaders', en: 'Space Invaders', ar: 'غزاة الفضاء' },
+  desc: { fr: 'Détruisez les vagues d’aliens avant qu’elles n’atteignent le sol.', en: 'Destroy the alien waves before they reach the ground.', ar: 'دمّر موجات الكائنات الفضائية قبل وصولها إلى الأرض.' },
+  help: { fr: '← → déplacer · espace tirer', en: '← → move · space shoot', ar: '← → تحريك · مسافة إطلاق' },
+  create(shell) {
+    const W = 480, H = 560;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const C = themeCols();
+    const rows = { easy: 3, normal: 4, hard: 5 }[shell.diff];
+    let ship, bullets, aliens, dir, speed, wave, cool, over;
+    function reset() {
+      ship = { x: W / 2, y: H - 40, w: 34 };
+      bullets = []; cool = 0; over = false;
+      wave = 1; makeWave();
+      shell.setScore(0);
+      shell.timeEl.textContent = `🌊 1`;
+    }
+    function makeWave() {
+      aliens = [];
+      speed = 0.5 + wave * 0.25 + ({ easy: -0.15, normal: 0, hard: 0.2 }[shell.diff]);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < 8; c++)
+        aliens.push({ x: 50 + c * 48, y: 40 + r * 40, r, c });
+      dir = 1;
+    }
+    function shoot() {
+      if (cool > 0 || over) return;
+      bullets.push({ x: ship.x, y: ship.y - 14 });
+      cool = 18; sfx.bounce();
+    }
+    function update(dt) {
+      if (over) return;
+      cool -= dt;
+      bullets.forEach(b => b.y -= 9 * dt);
+      bullets = bullets.filter(b => b.y > -10);
+      let edge = false;
+      aliens.forEach(a => {
+        a.x += dir * speed * dt;
+        if (a.x < 16 || a.x > W - 16) edge = true;
+      });
+      if (edge) {
+        dir *= -1;
+        aliens.forEach(a => a.y += 16);
+      }
+      for (const a of aliens) {
+        if (a.y > H - 70) { over = true; shell.end(shell.score, false); return; }
+        for (const b of bullets) {
+          if (Math.abs(b.x - a.x) < 16 && Math.abs(b.y - a.y) < 14) {
+            a.dead = true; b.dead = true;
+            shell.addScore(10);
+            sfx.brick();
+            break;
+          }
+        }
+      }
+      aliens = aliens.filter(a => !a.dead);
+      if (!aliens.length) {
+        wave++;
+        shell.timeEl.textContent = `🌊 ${wave}`;
+        sfx.good();
+        makeWave();
+      }
+      draw();
+    }
+    function draw() {
+      ctx.fillStyle = '#06071a';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = 'rgba(255,255,255,.25)';
+        ctx.fillRect((i * 97) % W, (i * 53) % H, 2, 2);
+      }
+      aliens.forEach(a => {
+        ctx.fillStyle = a.r % 2 ? C.accent2 : C.accent3;
+        ctx.fillRect(a.x - 12, a.y - 8, 24, 12);
+        ctx.fillRect(a.x - 16, a.y - 2, 32, 5);
+      });
+      ctx.fillStyle = C.good;
+      ctx.shadowBlur = 12; ctx.shadowColor = C.good;
+      ctx.fillRect(ship.x - ship.w / 2, ship.y - 8, ship.w, 12);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fff';
+      bullets.forEach(b => ctx.fillRect(b.x - 2, b.y - 8, 4, 12));
+    }
+    let leftHeld = false, rightHeld = false;
+    return {
+      start() {
+        reset();
+        shell.onKey((e, down) => {
+          if (e.key === ' ' && down) shoot();
+          if (e.key === 'ArrowLeft') leftHeld = down;
+          if (e.key === 'ArrowRight') rightHeld = down;
+        });
+        cv.addEventListener('pointerdown', shoot);
+        cv.addEventListener('pointermove', e => {
+          const rect = cv.getBoundingClientRect();
+          ship.x = Math.max(20, Math.min(W - 20, (e.clientX - rect.left) * (W / rect.width)));
+        });
+        if ('ontouchstart' in window) {
+          shell.dpad(shell.host, d => {
+            if (d === 'left') ship.x = Math.max(20, ship.x - 30);
+            if (d === 'right') ship.x = Math.min(W - 20, ship.x + 30);
+            if (d === 'up') shoot();
+          });
+        }
+        shell.loop(dt => {
+          if (leftHeld) ship.x = Math.max(20, ship.x - 6 * dt);
+          if (rightHeld) ship.x = Math.min(W - 20, ship.x + 6 * dt);
+          update(dt);
+        });
+        draw();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ ASTEROIDS ============ */
+const asteroidsGame = {
+  id: 'asteroids', icon: '☄️', cat: 'arcade',
+  name: { fr: 'Asteroids', en: 'Asteroids', ar: 'النيازك' },
+  desc: { fr: 'Pilotez votre vaisseau, éclatez les astéroïdes et évitez les collisions.', en: 'Pilot your ship, blast asteroids and avoid collisions.', ar: 'قُد سفينتك، فجّر النيازك وتجنب الاصطدام.' },
+  help: { fr: '← → pivoter · ↑ propulser · espace tirer', en: '← → rotate · ↑ thrust · space shoot', ar: '← → تدوير · ↑ دفع · مسافة إطلاق' },
+  create(shell) {
+    const W = 520, H = 520;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const C = themeCols();
+    let ship, bullets, rocks, cool, over, lives;
+    function spawnRock(x, y, size) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (size === 3 ? 0.6 : size === 2 ? 1 : 1.6) * (0.8 + Math.random() * 0.6);
+      rocks.push({ x, y, size, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.05 });
+    }
+    function reset() {
+      ship = { x: W / 2, y: H / 2, a: -Math.PI / 2, vx: 0, vy: 0 };
+      bullets = []; rocks = []; cool = 0; over = false; lives = 3;
+      shell.setScore(0);
+      shell.timeEl.textContent = '❤️ 3';
+      for (let i = 0; i < 4; i++) {
+        let x, y;
+        do { x = Math.random() * W; y = Math.random() * H; } while (Math.hypot(x - W / 2, y - H / 2) < 120);
+        spawnRock(x, y, 3);
+      }
+    }
+    function wrap(o) {
+      if (o.x < 0) o.x += W; if (o.x > W) o.x -= W;
+      if (o.y < 0) o.y += H; if (o.y > H) o.y -= H;
+    }
+    function shoot() {
+      if (cool > 0 || over) return;
+      bullets.push({ x: ship.x + Math.cos(ship.a) * 14, y: ship.y + Math.sin(ship.a) * 14, vx: Math.cos(ship.a) * 8, vy: Math.sin(ship.a) * 8, life: 55 });
+      cool = 10; sfx.bounce();
+    }
+    function die() {
+      lives--;
+      shell.timeEl.textContent = `❤️ ${Math.max(0, lives)}`;
+      sfx.bad();
+      if (lives <= 0) { over = true; shell.end(shell.score, false); return; }
+      ship = { x: W / 2, y: H / 2, a: -Math.PI / 2, vx: 0, vy: 0 };
+    }
+    function update(dt) {
+      if (over) return;
+      cool -= dt;
+      if (leftHeld) ship.a -= 0.08 * dt;
+      if (rightHeld) ship.a += 0.08 * dt;
+      if (upHeld) {
+        ship.vx += Math.cos(ship.a) * 0.12 * dt;
+        ship.vy += Math.sin(ship.a) * 0.12 * dt;
+      }
+      ship.vx *= 0.99; ship.vy *= 0.99;
+      ship.x += ship.vx * dt; ship.y += ship.vy * dt;
+      wrap(ship);
+      bullets.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; wrap(b); });
+      bullets = bullets.filter(b => b.life > 0);
+      rocks.forEach(r => { r.x += r.vx * dt; r.y += r.vy * dt; r.rot += r.vr * dt; wrap(r); });
+      for (const b of bullets) {
+        for (const r of rocks) {
+          if (!r.dead && Math.hypot(b.x - r.x, b.y - r.y) < r.size * 9) {
+            r.dead = true; b.dead = true;
+            shell.addScore(r.size * 10);
+            sfx.brick();
+            if (r.size > 1) { spawnRock(r.x, r.y, r.size - 1); spawnRock(r.x, r.y, r.size - 1); }
+            break;
+          }
+        }
+      }
+      rocks = rocks.filter(r => !r.dead);
+      for (const r of rocks) {
+        if (Math.hypot(ship.x - r.x, ship.y - r.y) < r.size * 9 + 8) { die(); break; }
+      }
+      if (!over && !rocks.length) {
+        for (let i = 0; i < 4; i++) spawnRock(Math.random() * W, Math.random() * H, 3);
+        sfx.good();
+      }
+      draw();
+    }
+    function draw() {
+      ctx.fillStyle = '#05060f';
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = 'rgba(255,255,255,.3)';
+        ctx.fillRect((i * 71) % W, (i * 37) % H, 2, 2);
+      }
+      ctx.strokeStyle = C.text;
+      ctx.lineWidth = 2;
+      rocks.forEach(r => {
+        ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(r.rot);
+        ctx.strokeStyle = r.size === 3 ? C.accent : r.size === 2 ? C.accent2 : C.warn;
+        ctx.beginPath();
+        for (let i = 0; i < 7; i++) {
+          const ang = i / 7 * Math.PI * 2, rad = r.size * 9 * (0.75 + (i % 3) * 0.12);
+          ctx[i ? 'lineTo' : 'moveTo'](Math.cos(ang) * rad, Math.sin(ang) * rad);
+        }
+        ctx.closePath(); ctx.stroke();
+        ctx.restore();
+      });
+      ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(ship.a);
+      ctx.strokeStyle = C.good;
+      ctx.shadowBlur = 10; ctx.shadowColor = C.good;
+      ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-10, 8); ctx.lineTo(-5, 0); ctx.lineTo(-10, -8);
+      ctx.closePath(); ctx.stroke(); ctx.restore();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fff';
+      bullets.forEach(b => ctx.fillRect(b.x - 2, b.y - 2, 4, 4));
+    }
+    let leftHeld = false, rightHeld = false, upHeld = false;
+    return {
+      start() {
+        reset();
+        shell.onKey((e, down) => {
+          if (e.key === ' ' && down) shoot();
+          if (e.key === 'ArrowLeft') leftHeld = down;
+          if (e.key === 'ArrowRight') rightHeld = down;
+          if (e.key === 'ArrowUp') upHeld = down;
+        });
+        if ('ontouchstart' in window) {
+          shell.dpad(shell.host, d => {
+            if (d === 'left') ship.a -= 0.25;
+            if (d === 'right') ship.a += 0.25;
+            if (d === 'up') { ship.vx += Math.cos(ship.a) * 1.2; ship.vy += Math.sin(ship.a) * 1.2; }
+            if (d === 'down') shoot();
+          });
+        }
+        shell.loop(update);
+        draw();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ JUMPER (doodle) ============ */
+const jumperGame = {
+  id: 'jumper', icon: '🦘', cat: 'arcade',
+  name: { fr: 'Jumper', en: 'Jumper', ar: 'القافز' },
+  desc: { fr: 'Sautez de plateforme en plateforme et montez le plus haut possible.', en: 'Hop from platform to platform and climb as high as you can.', ar: 'اقفز من منصة إلى أخرى وارتفع لأقصى حد.' },
+  help: { fr: '← → se déplacer · rebond automatique sur les plateformes', en: '← → move · auto-bounce on platforms', ar: '← → تحريك · ارتداد تلقائي على المنصات' },
+  create(shell) {
+    const W = 420, H = 600;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const C = themeCols();
+    let p, plats, cam, best, over;
+    function reset() {
+      p = { x: W / 2, y: H - 120, vx: 0, vy: -10, r: 14 };
+      plats = [{ x: W / 2 - 45, y: H - 60, w: 90, type: 'n' }];
+      cam = 0; best = 0; over = false;
+      for (let y = H - 140; y > -3000; y -= 62 + Math.random() * 30) {
+        plats.push({ x: Math.random() * (W - 90), y, w: 70 + Math.random() * 30, type: Math.random() < 0.12 ? 'm' : 'n' });
+      }
+      shell.setScore(0);
+    }
+    function update(dt) {
+      if (over) return;
+      if (leftHeld) p.vx = -5.5;
+      else if (rightHeld) p.vx = 5.5;
+      else p.vx *= 0.92;
+      p.x += p.vx * dt;
+      if (p.x < -p.r) p.x = W + p.r;
+      if (p.x > W + p.r) p.x = -p.r;
+      p.vy += 0.34 * dt;
+      p.y += p.vy * dt;
+      if (p.vy > 0) {
+        for (const pl of plats) {
+          if (p.x > pl.x - p.r && p.x < pl.x + pl.w + p.r && p.y + p.r > pl.y && p.y + p.r < pl.y + 18 + p.vy) {
+            p.vy = pl.type === 'm' ? -14 : -11;
+            sfx.bounce();
+            break;
+          }
+        }
+      }
+      if (p.y < cam + H * 0.4) {
+        const d = cam + H * 0.4 - p.y;
+        cam -= d;
+        const h = Math.floor(-cam / 10);
+        if (h > best) { best = h; shell.setScore(h); }
+      }
+      if (p.y - cam > H + 40) { over = true; shell.end(shell.score, false); return; }
+      draw();
+    }
+    function draw() {
+      ctx.fillStyle = '#070b23';
+      ctx.fillRect(0, 0, W, H);
+      plats.forEach(pl => {
+        const y = pl.y - cam;
+        if (y < -20 || y > H + 20) return;
+        ctx.fillStyle = pl.type === 'm' ? C.accent2 : C.accent3;
+        ctx.shadowBlur = 10; ctx.shadowColor = ctx.fillStyle;
+        ctx.fillRect(pl.x, y, pl.w, 10);
+        ctx.shadowBlur = 0;
+      });
+      ctx.fillStyle = C.good;
+      ctx.shadowBlur = 14; ctx.shadowColor = C.good;
+      ctx.beginPath(); ctx.arc(p.x, p.y - cam, p.r, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(p.x + 5, p.y - cam - 5, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    let leftHeld = false, rightHeld = false;
+    return {
+      start() {
+        reset();
+        shell.onKey((e, down) => {
+          if (e.key === 'ArrowLeft') leftHeld = down;
+          if (e.key === 'ArrowRight') rightHeld = down;
+        });
+        cv.addEventListener('pointermove', e => {
+          const rect = cv.getBoundingClientRect();
+          p.vx = ((e.clientX - rect.left) * (W / rect.width) - p.x) * 0.08;
+        });
+        if ('ontouchstart' in window) {
+          shell.dpad(shell.host, d => {
+            if (d === 'left') p.vx = -5.5;
+            if (d === 'right') p.vx = 5.5;
+          });
+        }
+        shell.loop(update);
+        draw();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ ROAD CROSSER (frogger) ============ */
+const crosserGame = {
+  id: 'crosser', icon: '🐸', cat: 'arcade',
+  name: { fr: 'Road Crosser', en: 'Road Crosser', ar: 'عابر الطريق' },
+  desc: { fr: 'Traversez la route en évitant le trafic, puis remontez le fleuve sur les rondins.', en: 'Cross the road dodging traffic, then hop across the river on logs.', ar: 'اعبر الطريق متجنبًا السيارات ثم اعبر النهر على الجذوع.' },
+  help: { fr: 'Flèches / croix directionnelle pour se déplacer', en: 'Arrows / directional pad to move', ar: 'الأسهم / أزرار الاتجاه للحركة' },
+  create(shell) {
+    const CS = 40, COLS = 11, ROWS = 13;
+    const W = COLS * CS, H = ROWS * CS;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const C = themeCols();
+    const lanes = [];
+    for (let r = 1; r < ROWS - 1; r++) {
+      const isRiver = r < 6;
+      lanes.push({
+        r, isRiver,
+        speed: (1.2 + Math.random() * 1.4) * (Math.random() < 0.5 ? 1 : -1),
+        items: [],
+      });
+      const n = isRiver ? 3 : 3;
+      for (let i = 0; i < n; i++) lanes[lanes.length - 1].items.push({ x: i * (W / n) + Math.random() * 60, w: isRiver ? 90 : 56 });
+    }
+    let frog, goalRow, over, lives;
+    function reset(full = true) {
+      frog = { c: Math.floor(COLS / 2), r: ROWS - 1 };
+      goalRow = 0;
+      if (full) { over = false; lives = 3; shell.setScore(0); shell.timeEl.textContent = '❤️ 3'; }
+    }
+    function moveFrog(dr, dc) {
+      if (over) return;
+      frog.c = Math.max(0, Math.min(COLS - 1, frog.c + dc));
+      frog.r = Math.max(0, Math.min(ROWS - 1, frog.r + dr));
+      sfx.bounce();
+      if (frog.r === 1) {
+        shell.addScore(50);
+        sfx.good();
+        reset(false);
+      }
+    }
+    function update(dt) {
+      if (over) return;
+      const lane = lanes.find(l => l.r === frog.r);
+      if (lane) {
+        if (lane.isRiver) {
+          const item = lane.items.find(it => {
+            const fx = frog.c * CS + CS / 2;
+            return fx > it.x - 6 && fx < it.x + it.w + 6;
+          });
+          if (item) {
+            frog.fx = (frog.fx === undefined ? frog.c * CS : frog.fx) + lane.speed * dt * 1.2;
+            frog.c = Math.round(frog.fx / CS - 0.5);
+            if (frog.fx < -CS || frog.fx > W) { lose(); }
+          } else lose();
+        } else {
+          frog.fx = undefined;
+          const fx = frog.c * CS + CS / 2;
+          for (const it of lane.items) {
+            if (fx > it.x && fx < it.x + it.w) { lose(); return; }
+          }
+        }
+      } else frog.fx = undefined;
+      lanes.forEach(l => {
+        l.items.forEach(it => {
+          it.x += l.speed * dt * 1.2;
+          if (it.x > W + 40) it.x = -it.w - 30;
+          if (it.x < -it.w - 40) it.x = W + 30;
+        });
+      });
+      draw();
+    }
+    function lose() {
+      lives--;
+      shell.timeEl.textContent = `❤️ ${Math.max(0, lives)}`;
+      sfx.bad();
+      if (lives <= 0) { over = true; shell.end(shell.score, false); return; }
+      reset(false);
+    }
+    function draw() {
+      ctx.fillStyle = '#0b2417';
+      ctx.fillRect(0, 0, W, CS);
+      ctx.fillStyle = '#1d1230';
+      ctx.fillRect(0, CS, W, 5 * CS);
+      ctx.fillStyle = '#101c3a';
+      ctx.fillRect(0, 6 * CS, W, 6 * CS);
+      ctx.fillStyle = '#0b2417';
+      ctx.fillRect(0, (ROWS - 1) * CS, W, CS);
+      lanes.forEach(l => {
+        const y = l.r * CS;
+        l.items.forEach(it => {
+          if (l.isRiver) {
+            ctx.fillStyle = '#8d6e63';
+            ctx.fillRect(it.x, y + 6, it.w, CS - 12);
+          } else {
+            ctx.fillStyle = it.w > 70 ? C.bad : C.warn;
+            ctx.fillRect(it.x, y + 8, it.w, CS - 16);
+            ctx.fillStyle = '#fff8';
+            ctx.fillRect(it.x + 8, y + 10, 10, 6);
+          }
+        });
+      });
+      const fx = frog.fx !== undefined ? frog.fx : frog.c * CS;
+      ctx.fillStyle = C.good;
+      ctx.shadowBlur = 10; ctx.shadowColor = C.good;
+      ctx.beginPath(); ctx.arc(fx + CS / 2, frog.r * CS + CS / 2, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    return {
+      start() {
+        reset();
+        shell.onKey(e => {
+          if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w' || e.key.toLowerCase() === 'z') moveFrog(-1, 0);
+          if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') moveFrog(1, 0);
+          if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a' || e.key.toLowerCase() === 'q') moveFrog(0, -1);
+          if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') moveFrog(0, 1);
+        });
+        if ('ontouchstart' in window) shell.dpad(shell.host, d => {
+          if (d === 'up') moveFrog(-1, 0);
+          if (d === 'down') moveFrog(1, 0);
+          if (d === 'left') moveFrog(0, -1);
+          if (d === 'right') moveFrog(0, 1);
+        });
+        shell.loop(update);
+        draw();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ RACER ============ */
+const racerGame = {
+  id: 'racer', icon: '🏎️', cat: 'arcade',
+  name: { fr: 'Racer', en: 'Racer', ar: 'السباق' },
+  desc: { fr: 'Slalomez entre les voitures à pleine vitesse sur 3 voies.', en: 'Slalom between cars at full speed on 3 lanes.', ar: 'تلوّح بين السيارات بسرعة على 3 مسارات.' },
+  help: { fr: '← → changer de voie', en: '← → change lane', ar: '← → تغيير المسار' },
+  create(shell) {
+    const W = 360, H = 560;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const C = themeCols();
+    const laneX = i => 60 + i * 90;
+    let car, lane, cars, dist, speed, over, spawnT;
+    function reset() {
+      car = { y: H - 90, x: laneX(1) };
+      lane = 1; cars = []; dist = 0; speed = { easy: 4, normal: 5, hard: 6.2 }[shell.diff];
+      over = false; spawnT = 0;
+      shell.setScore(0);
+    }
+    function update(dt) {
+      if (over) return;
+      dist += speed * dt * 0.1;
+      shell.setScore(Math.floor(dist));
+      speed += 0.002 * dt;
+      car.x += (laneX(lane) - car.x) * 0.2 * dt;
+      spawnT -= dt;
+      if (spawnT <= 0) {
+        spawnT = Math.max(22, 55 - dist / 40);
+        const l = Math.floor(Math.random() * 3);
+        cars.push({ lane: l, y: -80, x: laneX(l) });
+      }
+      cars.forEach(c => c.y += speed * dt);
+      cars = cars.filter(c => c.y < H + 90);
+      for (const c of cars) {
+        if (c.lane === lane && Math.abs(c.y - car.y) < 62) {
+          over = true;
+          sfx.bad();
+          shell.end(Math.floor(dist), false);
+          return;
+        }
+      }
+      draw();
+    }
+    function draw() {
+      ctx.fillStyle = '#101020';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#1c1c34';
+      ctx.fillRect(30, 0, W - 60, H);
+      ctx.fillStyle = '#ffffff33';
+      for (let l = 1; l < 3; l++) {
+        for (let y = -((dist * 4) % 60); y < H; y += 60) ctx.fillRect(60 + l * 90 - 3, y, 6, 30);
+      }
+      ctx.fillStyle = C.bad;
+      cars.forEach(c => {
+        ctx.fillRect(c.x - 24, c.y - 34, 48, 68);
+        ctx.fillStyle = '#0006';
+        ctx.fillRect(c.x - 18, c.y - 22, 36, 18);
+        ctx.fillStyle = C.bad;
+      });
+      ctx.fillStyle = C.good;
+      ctx.shadowBlur = 14; ctx.shadowColor = C.good;
+      ctx.fillRect(car.x - 24, car.y - 34, 48, 68);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#9fe8ff';
+      ctx.fillRect(car.x - 17, car.y - 20, 34, 16);
+    }
+    return {
+      start() {
+        reset();
+        shell.onKey(e => {
+          if (e.key === 'ArrowLeft' && lane > 0) { lane--; sfx.bounce(); }
+          if (e.key === 'ArrowRight' && lane < 2) { lane++; sfx.bounce(); }
+        });
+        cv.addEventListener('pointerdown', e => {
+          const rect = cv.getBoundingClientRect();
+          const x = (e.clientX - rect.left) * (W / rect.width);
+          if (x < W / 2 && lane > 0) lane--;
+          if (x >= W / 2 && lane < 2) lane++;
+        });
+        if ('ontouchstart' in window) shell.dpad(shell.host, d => {
+          if (d === 'left' && lane > 0) lane--;
+          if (d === 'right' && lane < 2) lane++;
+        });
+        shell.loop(update);
+        draw();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ CANNON ============ */
+const cannonGame = {
+  id: 'cannon', icon: '🎯', cat: 'reflex',
+  name: { fr: 'Cannon', en: 'Cannon', ar: 'المدفع' },
+  desc: { fr: '10 boulets, un objectif mobile : ajustez l’angle et la puissance pour viser juste.', en: '10 cannonballs, one moving target: tune angle and power to hit it.', ar: '10 قذائف وهدف متحرك: اضبط الزاوية والقوة للإصابة.' },
+  help: { fr: '↑ ↓ régler l’angle · maintenir espace pour la puissance, relâcher pour tirer', en: '↑ ↓ set angle · hold space for power, release to fire', ar: '↑ ↓ ضبط الزاوية · اضغط مسافة للقوة وأفلت للإطلاق' },
+  create(shell) {
+    const W = 560, H = 420;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const C = themeCols();
+    const maxShots = 10;
+    let angle, power, charging, target, shots, hits, ball, over;
+    function reset() {
+      angle = 45; power = 0; charging = false; shots = 0; hits = 0; ball = null; over = false;
+      newTarget();
+      shell.setScore(0);
+      shell.timeEl.textContent = `🎯 0/${maxShots}`;
+    }
+    function newTarget() {
+      target = { x: 380 + Math.random() * 140, y: 60 + Math.random() * 200, vy: (Math.random() - 0.5) * 2.4 * ({ easy: 0.7, normal: 1, hard: 1.5 }[shell.diff]), r: 22 };
+    }
+    function update(dt) {
+      if (over) return;
+      target.y += target.vy * dt;
+      if (target.y < 30 || target.y > H - 60) target.vy *= -1;
+      if (charging) {
+        power = (power + 2.2 * dt) % 100;
+      }
+      if (ball) {
+        ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+        ball.vy += 0.18 * dt;
+        if (Math.hypot(ball.x - target.x, ball.y - target.y) < target.r + 8) {
+          hits++;
+          shell.setScore(hits * 100 + Math.round(100 - power * 0.5));
+          shell.timeEl.textContent = `🎯 ${hits}/${maxShots}`;
+          sfx.good();
+          ball = null;
+          nextShot();
+        } else if (ball.x > W || ball.y > H || ball.x < -20) {
+          ball = null;
+          nextShot();
+        }
+      }
+      draw();
+    }
+    function nextShot() {
+      shots++;
+      if (shots >= maxShots) {
+        over = true;
+        setTimeout(() => shell.end(shell.score, hits >= 6), 400);
+        return;
+      }
+      newTarget();
+    }
+    function draw() {
+      ctx.fillStyle = '#0a1030';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#123';
+      ctx.fillRect(0, H - 30, W, 30);
+      ctx.fillStyle = C.accent2;
+      ctx.shadowBlur = 16; ctx.shadowColor = C.accent2;
+      ctx.beginPath(); ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(target.x, target.y, target.r / 2.4, 0, Math.PI * 2); ctx.fill();
+      const bx = 50, by = H - 40;
+      ctx.strokeStyle = C.text;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(-angle * Math.PI / 180) * 46, by + Math.sin(-angle * Math.PI / 180) * 46);
+      ctx.stroke();
+      if (ball) {
+        ctx.fillStyle = C.warn;
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, 8, 0, Math.PI * 2); ctx.fill();
+      }
+      if (charging) {
+        ctx.fillStyle = '#0008';
+        ctx.fillRect(20, 20, 140, 18);
+        ctx.fillStyle = C.good;
+        ctx.fillRect(22, 22, 136 * power / 100, 14);
+      }
+      ctx.fillStyle = C.text;
+      ctx.font = '14px sans-serif';
+      ctx.fillText(`${Math.round(angle)}°`, 36, H - 50);
+    }
+    return {
+      start() {
+        reset();
+        let upHeld = false, downHeld = false;
+        shell.onKey((e, down) => {
+          if (e.key === 'ArrowUp') upHeld = down;
+          if (e.key === 'ArrowDown') downHeld = down;
+          if (e.key === ' ') {
+            if (down && !ball && !charging) { charging = true; power = 0; }
+            if (!down && charging && !ball) {
+              charging = false;
+              const rad = -angle * Math.PI / 180;
+              ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: -Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
+              sfx.bounce();
+            }
+          }
+        });
+        cv.addEventListener('pointerdown', () => { if (!ball && !charging) { charging = true; power = 0; } });
+        cv.addEventListener('pointerup', () => {
+          if (charging && !ball) {
+            charging = false;
+            const rad = -angle * Math.PI / 180;
+            ball = { x: 60 + Math.cos(rad) * 46, y: H - 40 + Math.sin(rad) * 46, vx: -Math.cos(rad) * (4 + power / 9), vy: Math.sin(rad) * (4 + power / 9) };
+            sfx.bounce();
+          }
+        });
+        if ('ontouchstart' in window) shell.dpad(shell.host, d => {
+          if (d === 'up') angle = Math.min(85, angle + 5);
+          if (d === 'down') angle = Math.max(5, angle - 5);
+        });
+        shell.loop(dt => {
+          if (upHeld) angle = Math.min(85, angle + 1.2 * dt);
+          if (downHeld) angle = Math.max(5, angle - 1.2 * dt);
+          update(dt);
+        });
+        draw();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ BASKET SHOT ============ */
+const basketGame = {
+  id: 'basket', icon: '🏀', cat: 'reflex',
+  name: { fr: 'Basket Shot', en: 'Basket Shot', ar: 'رمي السلة' },
+  desc: { fr: 'Arrêtez la jauge de puissance au bon moment pour marquer des paniers.', en: 'Stop the power meter at the right moment to score baskets.', ar: 'أوقف مقياس القوة في اللحظة المناسبة لتسجيل السلات.' },
+  help: { fr: 'Espace / clic pour tirer · le panneau bouge à chaque panier', en: 'Space / click to shoot · the hoop moves after each basket', ar: 'مسافة / نقرة للتسديد · يتحرك الحلقة بعد كل سلة' },
+  create(shell) {
+    const W = 480, H = 480;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const C = themeCols();
+    let meter, mdir, ball, hoop, balls, shots, hits, over;
+    function newHoop() {
+      hoop = { x: 240 + (Math.random() - 0.5) * 260, y: 90 + Math.random() * 80 };
+    }
+    function reset() {
+      meter = 0; mdir = 1; ball = null; balls = 0; hits = 0; over = false;
+      newHoop();
+      shell.setScore(0);
+      shell.timeEl.textContent = '🏀 0/10';
+    }
+    function shoot() {
+      if (ball || over) return;
+      ball = { x: 80, y: H - 60, vx: 4.2 + meter * 0.07, vy: -7.4 - meter * 0.045 };
+      sfx.bounce();
+    }
+    function update(dt) {
+      if (over) return;
+      if (!ball) {
+        meter += mdir * 2.6 * dt;
+        if (meter > 100) { meter = 100; mdir = -1; }
+        if (meter < 0) { meter = 0; mdir = 1; }
+      } else {
+        ball.vy += 0.24 * dt;
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+        if (ball.x > hoop.x - 34 && ball.x < hoop.x + 10 && ball.y > hoop.y && ball.y < hoop.y + 14 && ball.vy > 0) {
+          hits++;
+          shell.setScore(hits * 100);
+          shell.timeEl.textContent = `🏀 ${hits}/10`;
+          sfx.good();
+          ball = null;
+          balls++;
+          if (balls >= 10) { over = true; setTimeout(() => shell.end(shell.score, hits >= 6), 400); return; }
+          newHoop();
+        } else if (ball.y > H + 30 || ball.x > W + 30) {
+          ball = null;
+          balls++;
+          sfx.bad();
+          if (balls >= 10) { over = true; setTimeout(() => shell.end(shell.score, false), 400); }
+        }
+      }
+      draw();
+    }
+    function draw() {
+      ctx.fillStyle = '#150a1e';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#ffffff18';
+      ctx.beginPath(); ctx.arc(150, H - 60, 46, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#333';
+      ctx.fillRect(hoop.x + 10, hoop.y - 60, 8, 60);
+      ctx.fillStyle = C.warn;
+      ctx.fillRect(hoop.x - 36, hoop.y, 52, 8);
+      ctx.strokeStyle = C.accent2;
+      ctx.beginPath(); ctx.arc(hoop.x - 10, hoop.y + 26, 24, 0, Math.PI); ctx.stroke();
+      ctx.fillStyle = '#0008';
+      ctx.fillRect(40, H - 120, 80, 16);
+      ctx.fillStyle = meter > 70 ? C.good : meter > 40 ? C.warn : C.bad;
+      ctx.fillRect(42, H - 118, 76 * meter / 100, 12);
+      if (ball) {
+        ctx.fillStyle = '#ff7b29';
+        ctx.shadowBlur = 12; ctx.shadowColor = '#ff7b29';
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = '#ff7b29';
+        ctx.beginPath(); ctx.arc(80, H - 60, 11, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    return {
+      start() {
+        reset();
+        shell.onKey((e, down) => { if (e.key === ' ' && down) shoot(); });
+        cv.addEventListener('pointerdown', shoot);
+        shell.loop(update);
+        draw();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ STACKER ============ */
+const stackerGame = {
+  id: 'stacker', icon: '🏗️', cat: 'reflex',
+  name: { fr: 'Stacker', en: 'Stacker', ar: 'البنّاء' },
+  desc: { fr: 'Empilez les blocs le plus haut possible, chaque débord rétrécit la plateforme.', en: 'Stack blocks as high as you can — every overhang shrinks the platform.', ar: 'ابنِ أعلى برج ممكن — كل تجاوز يقلّص المنصة.' },
+  help: { fr: 'Espace / clic pour poser le bloc', en: 'Space / click to drop the block', ar: 'مسافة / نقرة لوضع البلوك' },
+  create(shell) {
+    const W = 420, H = 560;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const C = themeCols();
+    const BH = 26;
+    let tower, cur, dirv, speed, over, cam;
+    function reset() {
+      tower = [{ x: W / 2 - 70, w: 140 }];
+      cur = { x: 0, w: 140 };
+      dirv = 1;
+      speed = { easy: 4.4, normal: 5.6, hard: 7 }[shell.diff];
+      over = false; cam = 0;
+      shell.setScore(0);
+    }
+    function drop() {
+      if (over) return;
+      const top = tower[tower.length - 1];
+      const l = Math.max(cur.x, top.x);
+      const r = Math.min(cur.x + cur.w, top.x + top.w);
+      if (r - l <= 4) {
+        over = true;
+        sfx.bad();
+        shell.end(shell.score, false);
+        return;
+      }
+      cur.x = l; cur.w = r - l;
+      tower.push({ ...cur });
+      shell.addScore(10 + (cur.w >= top.w ? 15 : 0));
+      sfx.bounce();
+      cur = { x: dirv > 0 ? 0 : W - cur.w, w: cur.w };
+      dirv *= -1;
+    }
+    function update(dt) {
+      if (over) return;
+      cur.x += dirv * speed * dt;
+      if (cur.x < 0) { cur.x = 0; dirv = 1; }
+      if (cur.x + cur.w > W) { cur.x = W - cur.w; dirv = -1; }
+      cam = Math.max(0, tower.length * BH - H + 160);
+      draw();
+    }
+    function draw() {
+      ctx.fillStyle = '#0d0d26';
+      ctx.fillRect(0, 0, W, H);
+      const yOff = H - 40 - tower.length * BH + cam;
+      tower.forEach((t, i) => {
+        const y = H - 40 - (tower.length - i) * BH + cam;
+        if (y < -BH || y > H) return;
+        const hue = (i * 14) % 360;
+        ctx.fillStyle = `hsl(${hue},80%,60%)`;
+        ctx.shadowBlur = 8; ctx.shadowColor = ctx.fillStyle;
+        ctx.fillRect(t.x, y, t.w, BH - 3);
+        ctx.shadowBlur = 0;
+      });
+      const cy = H - 40 - (tower.length + 1) * BH + cam;
+      ctx.fillStyle = C.accent3;
+      ctx.shadowBlur = 14; ctx.shadowColor = C.accent3;
+      ctx.fillRect(cur.x, cy, cur.w, BH - 3);
+      ctx.shadowBlur = 0;
+    }
+    return {
+      start() {
+        reset();
+        shell.onKey((e, down) => { if (e.key === ' ' && down) drop(); });
+        cv.addEventListener('pointerdown', drop);
+        shell.loop(update);
+        draw();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ DODGE ============ */
+const dodgeGame = {
+  id: 'dodge', icon: '🌀', cat: 'reflex',
+  name: { fr: 'Dodge', en: 'Dodge', ar: 'المراوغة' },
+  desc: { fr: 'Esquivez la pluie de météorites le plus longtemps possible.', en: 'Dodge the meteor shower for as long as you can.', ar: 'تفادَ وابل النيازك لأطول فترة ممكنة.' },
+  help: { fr: '← → / souris pour se déplacer', en: '← → / mouse to move', ar: '← → / الفأرة للحركة' },
+  create(shell) {
+    const W = 480, H = 560;
+    const cv = shell.makeCanvas(W, H);
+    const ctx = cv.getContext('2d');
+    const C = themeCols();
+    let p, rocks, t, over, spawnT;
+    function reset() {
+      p = { x: W / 2, y: H - 50 };
+      rocks = []; t = 0; over = false; spawnT = 0;
+      shell.setScore(0);
+    }
+    function update(dt) {
+      if (over) return;
+      t += dt;
+      shell.setScore(Math.floor(t));
+      spawnT -= dt;
+      const rate = Math.max(8, 34 - t / 12);
+      if (spawnT <= 0) {
+        spawnT = rate;
+        rocks.push({ x: Math.random() * (W - 30) + 15, y: -20, vy: 2 + Math.random() * 2 + t / 400, r: 9 + Math.random() * 12 });
+      }
+      rocks.forEach(r => r.y += r.vy * dt);
+      rocks = rocks.filter(r => r.y < H + 30);
+      for (const r of rocks) {
+        if (Math.hypot(p.x - r.x, p.y - r.y) < r.r + 12) {
+          over = true;
+          sfx.bad();
+          shell.end(Math.floor(t), false);
+          return;
+        }
+      }
+      draw();
+    }
+    function draw() {
+      ctx.fillStyle = '#07071c';
+      ctx.fillRect(0, 0, W, H);
+      rocks.forEach(r => {
+        ctx.fillStyle = C.accent2;
+        ctx.shadowBlur = 10; ctx.shadowColor = C.accent2;
+        ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+      ctx.fillStyle = C.good;
+      ctx.shadowBlur = 16; ctx.shadowColor = C.good;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#07071c';
+      ctx.beginPath(); ctx.arc(p.x + 4, p.y - 3, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    let leftHeld = false, rightHeld = false;
+    return {
+      start() {
+        reset();
+        shell.onKey((e, down) => {
+          if (e.key === 'ArrowLeft') leftHeld = down;
+          if (e.key === 'ArrowRight') rightHeld = down;
+        });
+        cv.addEventListener('pointermove', e => {
+          const rect = cv.getBoundingClientRect();
+          p.x = Math.max(14, Math.min(W - 14, (e.clientX - rect.left) * (W / rect.width)));
+        });
+        if ('ontouchstart' in window) shell.dpad(shell.host, d => {
+          if (d === 'left') p.x = Math.max(14, p.x - 28);
+          if (d === 'right') p.x = Math.min(W - 14, p.x + 28);
+        });
+        shell.loop(update);
+        draw();
+      },
+      destroy() {},
+    };
+  },
+};
+
+const CANVAS_GAMES_D = [tetrisGame, invadersGame, asteroidsGame, jumperGame, crosserGame, racerGame, cannonGame, basketGame, stackerGame, dodgeGame];
+
+/* ===== js/games/games-e.js ===== */
+/* ============ WHACK-A-MOLE ============ */
+const whackGame = {
+  id: 'whackamole', icon: '🔨', cat: 'reflex',
+  name: { fr: 'Whack-a-Mole', en: 'Whack-a-Mole', ar: 'اضرب الخُلد' },
+  desc: { fr: 'Cliquez sur les taupes dès qu’elles sortent de leur trou, avant qu’elles ne se cachent.', en: 'Click the moles as they pop out of their holes before they hide.', ar: 'انقر على الخُلد فور خروجه من الحفرة قبل أن يختبئ.' },
+  help: { fr: 'Cliquez / touchez les taupes · évitez les bombes 💣', en: 'Click / tap the moles · avoid the bombs 💣', ar: 'انقر على الخُلد · تجنب القنابل 💣' },
+  create(shell) {
+    const SIZE = 9;
+    let holes, active, timer, spawnT, timeLeft, score, running2;
+    const board = el('div', 'dom-board');
+    const grid = el('div', 'mem-grid');
+    grid.style.gridTemplateColumns = 'repeat(3,1fr)';
+    grid.style.maxWidth = '360px';
+    board.appendChild(grid);
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    const cells = [];
+    for (let i = 0; i < SIZE; i++) {
+      const c = el('button', 'mem-card', '<span class="face">🕳️</span>');
+      c.style.fontSize = '2.6rem';
+      c.addEventListener('pointerdown', () => hit(i));
+      grid.appendChild(c);
+      cells.push(c);
+    }
+    function reset() {
+      active = {}; score = 0; timeLeft = { easy: 40, normal: 30, hard: 25 }[shell.diff];
+      spawnT = 0; running2 = true;
+      cells.forEach(c => { c.innerHTML = '<span class="face">🕳️</span>'; c.classList.remove('flip', 'matched', 'wrong'); });
+      shell.setScore(0);
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (shell.paused || !shell.running) return;
+        timeLeft--;
+        shell.timeEl.textContent = '⏱️ ' + timeLeft + 's';
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          running2 = false;
+          shell.end(score, score >= { easy: 15, normal: 20, hard: 25 }[shell.diff]);
+        }
+      }, 1000);
+    }
+    function pop() {
+      if (!running2) return;
+      const free = cells.map((c, i) => i).filter(i => !active[i]);
+      if (!free.length) return;
+      const i = free[Math.floor(Math.random() * free.length)];
+      const bomb = Math.random() < 0.18;
+      active[i] = { bomb };
+      cells[i].innerHTML = `<span class="face">${bomb ? '💣' : '🐹'}</span>`;
+      cells[i].classList.add('flip');
+      const life = Math.max(500, 1200 - timeLeft * 15);
+      setTimeout(() => {
+        if (active[i]) {
+          delete active[i];
+          cells[i].classList.remove('flip');
+          cells[i].innerHTML = '<span class="face">🕳️</span>';
+        }
+      }, life);
+    }
+    function hit(i) {
+      if (!running2 || shell.paused || !active[i]) return;
+      if (active[i].bomb) {
+        score = Math.max(0, score - 15);
+        sfx.bad();
+        cells[i].classList.add('wrong');
+      } else {
+        score += 5;
+        sfx.point();
+        cells[i].classList.add('matched');
+      }
+      shell.setScore(score);
+      delete active[i];
+      setTimeout(() => {
+        cells[i].classList.remove('flip', 'wrong', 'matched');
+        cells[i].innerHTML = '<span class="face">🕳️</span>';
+      }, 250);
+    }
+    return {
+      start() {
+        reset();
+        clearInterval(spawnT);
+        spawnT = setInterval(() => { if (!shell.paused && shell.running) pop(); }, 600);
+      },
+      destroy() { clearInterval(timer); clearInterval(spawnT); },
+    };
+  },
+};
+
+/* ============ BALLOON POP ============ */
+const balloonGame = {
+  id: 'balloonpop', icon: '🎈', cat: 'reflex',
+  name: { fr: 'Balloon Pop', en: 'Balloon Pop', ar: 'فرقعة البالونات' },
+  desc: { fr: 'Éclatez un maximum de ballons en 30 secondes, mais laissez les dorées… non, éclatez tout !', en: 'Pop as many balloons as you can in 30 seconds. Golden ones score double!', ar: 'فرقع أكبر عدد من البالونات في 30 ثانية — الذهبية تمنح ضعف النقاط!' },
+  help: { fr: 'Cliquez / touchez les ballons avant qu’ils ne s’envolent', en: 'Click / tap balloons before they float away', ar: 'انقر على البالونات قبل أن تطير' },
+  create(shell) {
+    const COLORS = ['#ff5252', '#448aff', '#00e676', '#ffd740', '#ff4081', '#00e5ff'];
+    let balloons, spawner, timer, timeLeft, score;
+    const board = el('div', 'dom-board');
+    board.style.position = 'relative';
+    board.style.height = '340px';
+    board.style.overflow = 'hidden';
+    board.style.width = '100%';
+    board.style.display = 'block';
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    function reset() {
+      board.querySelectorAll('.bln').forEach(b => b.remove());
+      balloons = []; score = 0; timeLeft = { easy: 40, normal: 30, hard: 25 }[shell.diff];
+      shell.setScore(0);
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (shell.paused || !shell.running) return;
+        timeLeft--;
+        shell.timeEl.textContent = '⏱️ ' + timeLeft + 's';
+        if (timeLeft <= 0) { clearInterval(timer); shell.end(score, score >= 400); }
+      }, 1000);
+    }
+    function spawn() {
+      if (!shell.running || shell.paused) return;
+      const gold = Math.random() < 0.15;
+      const b = el('button', 'bln', '🎈');
+      b.style.cssText = `position:absolute;bottom:-50px;left:${Math.random() * 85}%;font-size:${gold ? 2.6 : 2.1}rem;filter:${gold ? 'hue-rotate(50deg) saturate(3) drop-shadow(0 0 8px gold)' : 'none'};background:none;border:none;transition:bottom ${8 - Math.min(4, timeLeft / 10)}s linear;cursor:pointer;`;
+      board.appendChild(b);
+      requestAnimationFrame(() => { b.style.bottom = '110%'; });
+      const obj = { el: b, gold, dead: false };
+      balloons.push(obj);
+      b.addEventListener('pointerdown', () => {
+        if (obj.dead || !shell.running || shell.paused) return;
+        obj.dead = true;
+        score += gold ? 20 : 10;
+        shell.setScore(score);
+        sfx.point();
+        b.textContent = '💥';
+        setTimeout(() => b.remove(), 120);
+      });
+      setTimeout(() => { obj.dead = true; b.remove(); }, 8200);
+    }
+    return {
+      start() {
+        reset();
+        clearInterval(spawner);
+        spawner = setInterval(() => { if (!shell.paused && shell.running) spawn(); }, 420);
+      },
+      destroy() { clearInterval(timer); clearInterval(spawner); },
+    };
+  },
+};
+
+/* ============ ARCHERY ============ */
+const archeryGame = {
+  id: 'archery', icon: '🏹', cat: 'reflex',
+  name: { fr: 'Archery', en: 'Archery', ar: 'الرماية' },
+  desc: { fr: 'Arrêtez les deux jauges au centre pour décocher la flèche parfaite. 10 flèches !', en: 'Stop both meters in the center to loose the perfect arrow. 10 arrows!', ar: 'أوقف المقياسين في المنتصف لتصويب السهم المثالي. 10 سهام!' },
+  help: { fr: 'Espace / clic : arrêter l’angle puis la puissance', en: 'Space / click: stop the angle, then the power', ar: 'مسافة / نقرة: أوقف الزاوية ثم القوة' },
+  create(shell) {
+    let phase, angle, power, pdir, shots, hits, total, over;
+    const board = el('div', 'dom-board');
+    const info = el('div', 'tag', '');
+    const m1 = el('div', 'timerbar');
+    const f1 = el('div', '');
+    m1.appendChild(f1);
+    const m2 = el('div', 'timerbar');
+    const f2 = el('div', '');
+    m2.appendChild(f2);
+    board.append(info, m1, m2);
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    function reset() {
+      phase = 0; angle = 0; power = 0; pdir = 1; shots = 0; hits = 0; total = 10; over = false;
+      shell.setScore(0);
+      shell.timeEl.textContent = `🏹 0/${total}`;
+      info.textContent = '📐 Angle…';
+    }
+    function act() {
+      if (over) return;
+      if (phase === 0) {
+        phase = 1; sfx.click();
+        info.textContent = '💪 Puissance…';
+      } else {
+        phase = 0; shots++;
+        const acc = (1 - Math.abs(angle - 50) / 50) * (1 - Math.abs(power - 50) / 50);
+        if (acc > 0.82) {
+          hits++;
+          shell.setScore(shell.score + Math.round(acc * 100));
+          sfx.good();
+        } else if (acc > 0.5) {
+          shell.setScore(shell.score + 25);
+          sfx.point();
+        } else sfx.bad();
+        shell.timeEl.textContent = `🏹 ${hits}/${total}`;
+        if (shots >= total) {
+          over = true;
+          setTimeout(() => shell.end(shell.score, hits >= 6), 400);
+          return;
+        }
+        info.textContent = '📐 Angle…';
+      }
+    }
+    let raf;
+    function loop() {
+      if (over) return;
+      angle = (angle + 2.2) % 100;
+      if (phase === 1) {
+        power += pdir * 3.2;
+        if (power > 100) { power = 100; pdir = -1; }
+        if (power < 0) { power = 0; pdir = 1; }
+      }
+      f1.style.width = angle + '%';
+      f2.style.width = power + '%';
+      raf = requestAnimationFrame(loop);
+    }
+    return {
+      start() {
+        reset();
+        shell.onKey((e, down) => { if (e.key === ' ' && down) act(); });
+        shell.stage.addEventListener('pointerdown', act);
+        cancelAnimationFrame(raf);
+        loop();
+      },
+      destroy() { cancelAnimationFrame(raf); shell.stage.onpointerdown = null; },
+    };
+  },
+};
+
+/* ============ CONNECT FOUR ============ */
+const c4Game = {
+  id: 'connect4', icon: '🔴', cat: 'strategy',
+  name: { fr: 'Puissance 4', en: 'Connect Four', ar: 'أربعة على التوالي' },
+  desc: { fr: 'Alignez 4 jetons horizontalement, verticalement ou en diagonale. Mode 2 joueurs !', en: 'Line up 4 discs horizontally, vertically or diagonally. 2-player mode!', ar: 'اصطف 4 قطع أفقيًا أو رأسيًا أو مائلًا. وضع لاعبين!' },
+  help: { fr: 'Cliquez sur une colonne · mode alterné : IA puis 2 joueurs', en: 'Click a column · alternating mode: AI then 2 players', ar: 'انقر على عمود · وضع متبادل: الذكاء ثم لاعبان' },
+  create(shell) {
+    const R = 6, C = 7;
+    let grid, turn, over, vsAI, round = 0;
+    const board = el('div', 'dom-board');
+    const mode = el('div', 'tag', '');
+    const gridEl = el('div', 'mem-grid');
+    gridEl.style.gridTemplateColumns = 'repeat(7,1fr)';
+    gridEl.style.maxWidth = '420px';
+    board.append(mode, gridEl);
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    const cellBtns = [];
+    function winner(g) {
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        const p = g[r][c];
+        if (!p) continue;
+        for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+          let n = 1;
+          while (true) {
+            const rr = r + dr * n, cc = c + dc * n;
+            if (rr < 0 || rr >= R || cc < 0 || cc >= C || g[rr][cc] !== p) break;
+            n++;
+          }
+          if (n >= 4) return p;
+        }
+      }
+      return g.every(row => row.every(Boolean)) ? 'draw' : null;
+    }
+    function drop(g, col, p) {
+      for (let r = R - 1; r >= 0; r--) if (!g[r][col]) { g[r][col] = p; return r; }
+      return -1;
+    }
+    function aiPick() {
+      const g = grid.map(r => [...r]);
+      for (let c = 0; c < C; c++) {
+        const t = drop(g.map(r => [...r]), c, 'O');
+        const g2 = grid.map(r => [...r]);
+        if (drop(g2, c, 'O') >= 0 && winner(g2) === 'O') return c;
+      }
+      for (let c = 0; c < C; c++) {
+        const g2 = grid.map(r => [...r]);
+        if (drop(g2, c, 'X') >= 0 && winner(g2) === 'X') return c;
+      }
+      if (shell.diff === 'easy' && Math.random() < 0.5) return Math.floor(Math.random() * C);
+      const pref = [3, 2, 4, 1, 5, 0, 6];
+      return pref.find(c => drop(grid.map(r => [...r]), c, 'O') >= 0);
+    }
+    function play(col) {
+      if (over) return;
+      const row = drop(grid, col, turn);
+      if (row < 0) return;
+      sfx.bounce();
+      render();
+      const w = winner(grid);
+      if (w) {
+        over = true;
+        const win = w === (vsAI ? 'X' : 'X');
+        if (w !== 'draw') shell.setScore(vsAI ? (w === 'X' ? 150 : 20) : 120);
+        sfx.win();
+        setTimeout(() => shell.end(shell.score, w === 'X' || (!vsAI && w !== 'draw') || w === 'draw' ? w !== 'draw' : false), 700);
+        return;
+      }
+      turn = turn === 'X' ? 'O' : 'X';
+      if (vsAI && turn === 'O') {
+        gridEl.style.pointerEvents = 'none';
+        setTimeout(() => {
+          if (!shell.running || shell.paused) return;
+          const c = aiPick();
+          gridEl.style.pointerEvents = '';
+          if (c !== undefined) play(c);
+        }, 450);
+      }
+    }
+    function render() {
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        const b = cellBtns[r * C + c];
+        const v = grid[r][c];
+        b.textContent = v === 'X' ? '🔴' : v === 'O' ? '🟡' : '';
+      }
+    }
+    function reset() {
+      round++;
+      vsAI = round % 2 === 1;
+      mode.textContent = vsAI ? '🤖 vs IA (Vous = 🔴)' : '👥 🔴 J1 vs J2 🟡';
+      grid = Array.from({ length: R }, () => Array(C).fill(null));
+      turn = 'X'; over = false;
+      gridEl.innerHTML = ''; cellBtns.length = 0;
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+        const b = el('button', 'ttt-cell', '');
+        b.style.fontSize = '1.5rem';
+        const col = c;
+        b.addEventListener('click', () => play(col));
+        gridEl.appendChild(b);
+        cellBtns.push(b);
+      }
+      shell.setScore(0);
+    }
+    return {
+      start() { reset(); },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ SLIDING PUZZLE ============ */
+const sliderGame = {
+  id: 'slider', icon: '🔀', cat: 'logic',
+  name: { fr: 'Sliding Puzzle', en: 'Sliding Puzzle', ar: 'لغز الانزلاق' },
+  desc: { fr: 'Rangez les numéros dans l’ordre en glissant les cases dans l’espace vide.', en: 'Sort the numbers in order by sliding tiles into the empty space.', ar: 'رتّب الأرقام بتحريك البلاطات نحو الفراغ.' },
+  help: { fr: 'Cliquez une case voisine du vide · 3×3, 4×4 ou 5×5 selon la difficulté', en: 'Click a tile next to the gap · 3×3, 4×4 or 5×5 by difficulty', ar: 'انقر على بلاطة بجانب الفراغ · 3×3 أو 4×4 أو 5×5 حسب الصعوبة' },
+  create(shell) {
+    const N = { easy: 3, normal: 4, hard: 5 }[shell.diff];
+    let tiles, moves, solved, startT;
+    const board = el('div', 'dom-board');
+    const info = el('div', 'tag', '');
+    const grid = el('div', 'mem-grid');
+    grid.style.gridTemplateColumns = `repeat(${N},1fr)`;
+    grid.style.maxWidth = `${N * 70}px`;
+    board.append(info, grid);
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    function isSolved() {
+      return tiles.every((v, i) => v === (i + 1) % (N * N));
+    }
+    function shuffleTiles() {
+      tiles = Array.from({ length: N * N }, (_, i) => (i + 1) % (N * N));
+      let blank = N * N - 1;
+      for (let i = 0; i < 500; i++) {
+        const nb = neighbors(blank);
+        const pick = nb[Math.floor(Math.random() * nb.length)];
+        [tiles[blank], tiles[pick]] = [tiles[pick], tiles[blank]];
+        blank = pick;
+      }
+      if (isSolved()) shuffleTiles();
+    }
+    function neighbors(i) {
+      const r = Math.floor(i / N), c = i % N, out = [];
+      if (r > 0) out.push(i - N);
+      if (r < N - 1) out.push(i + N);
+      if (c > 0) out.push(i - 1);
+      if (c < N - 1) out.push(i + 1);
+      return out;
+    }
+    function render() {
+      grid.innerHTML = '';
+      tiles.forEach((v, i) => {
+        const b = el('button', 'ttt-cell' + (v === 0 ? ' ' : ''), v === 0 ? '' : v);
+        b.style.fontSize = '1.3rem';
+        b.style.opacity = v === 0 ? '.15' : '1';
+        b.addEventListener('click', () => click(i));
+        grid.appendChild(b);
+      });
+      info.textContent = `🔄 ${moves}`;
+    }
+    function click(i) {
+      if (solved || !shell.running || shell.paused) return;
+      const blank = tiles.indexOf(0);
+      if (!neighbors(blank).includes(i)) return;
+      [tiles[blank], tiles[i]] = [tiles[i], tiles[blank]];
+      moves++;
+      sfx.click();
+      render();
+      if (isSolved()) {
+        solved = true;
+        const secs = Math.floor((Date.now() - startT) / 1000);
+        const sc = Math.max(50, N * N * 60 - moves * 2 - secs);
+        sfx.win();
+        setTimeout(() => shell.end(sc, true), 500);
+      }
+    }
+    return {
+      start() {
+        moves = 0; solved = false; startT = Date.now();
+        shuffleTiles();
+        render();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ LIGHTS OUT ============ */
+const lightsGame = {
+  id: 'lightsout', icon: '💡', cat: 'logic',
+  name: { fr: 'Lights Out', en: 'Lights Out', ar: 'أطفئ الأنوار' },
+  desc: { fr: 'Éteignez toutes les lampes : chaque clic inverse une case et ses voisines.', en: 'Turn off every light: each click toggles a cell and its neighbors.', ar: 'أطفئ كل الأنوار: كل نقرة تعكس الخلية وجيرانها.' },
+  help: { fr: 'Cliquez une case pour l’inverser avec ses voisines', en: 'Click a cell to flip it with its neighbors', ar: 'انقر على خلية لقلبها مع جيرانها' },
+  create(shell) {
+    const N = { easy: 3, normal: 4, hard: 5 }[shell.diff];
+    let grid, moves, solved;
+    const board = el('div', 'dom-board');
+    const info = el('div', 'tag', '');
+    const g = el('div', 'mem-grid');
+    g.style.gridTemplateColumns = `repeat(${N},1fr)`;
+    g.style.maxWidth = `${N * 70}px`;
+    board.append(info, g);
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    const btns = [];
+    function toggle(i) {
+      const r = Math.floor(i / N), c = i % N;
+      [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([rr, cc]) => {
+        if (rr >= 0 && cc >= 0 && rr < N && cc < N) grid[rr * N + cc] = !grid[rr * N + cc];
+      });
+    }
+    function scramble() {
+      grid = Array(N * N).fill(false);
+      let flips = { easy: 3, normal: 5, hard: 8 }[shell.diff];
+      while (flips > 0) {
+        const i = Math.floor(Math.random() * N * N);
+        toggle(i);
+        flips--;
+      }
+      if (grid.every(v => !v)) scramble();
+    }
+    function render() {
+      grid.forEach((v, i) => {
+        btns[i].textContent = v ? '💡' : '⚫';
+        btns[i].style.borderColor = v ? 'var(--warn)' : 'var(--border)';
+      });
+      info.textContent = `🔄 ${moves}`;
+    }
+    function click(i) {
+      if (solved || !shell.running || shell.paused) return;
+      toggle(i);
+      moves++;
+      sfx.click();
+      render();
+      if (grid.every(v => !v)) {
+        solved = true;
+        const sc = Math.max(40, N * N * 50 - moves * 3);
+        sfx.win();
+        setTimeout(() => shell.end(sc, true), 500);
+      }
+    }
+    return {
+      start() {
+        moves = 0; solved = false;
+        scramble();
+        g.innerHTML = ''; btns.length = 0;
+        for (let i = 0; i < N * N; i++) {
+          const b = el('button', 'ttt-cell', '');
+          b.style.fontSize = '1.6rem';
+          b.addEventListener('click', () => click(i));
+          g.appendChild(b);
+          btns.push(b);
+        }
+        render();
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ ROCK PAPER SCISSORS ============ */
+const rpsGame = {
+  id: 'rps', icon: '✊', cat: 'solo',
+  name: { fr: 'Pierre-Feuille-Ciseaux', en: 'Rock Paper Scissors', ar: 'حجر ورقة مقص' },
+  desc: { fr: 'Le premier à 5 manches contre l’IA. Choisissez vite !', en: 'First to 5 rounds against the AI. Choose fast!', ar: 'أول من يفوز بـ5 جولات ضد الذكاء الاصطناعي. اختر بسرعة!' },
+  help: { fr: 'Cliquez votre choix · meilleurs des 9', en: 'Click your choice · best of 9', ar: 'انقر لاختيارك · الأفضل من 9' },
+  create(shell) {
+    const CHOICES = [
+      { icon: '✊', fr: 'Pierre', en: 'Rock', ar: 'حجر' },
+      { icon: '✋', fr: 'Feuille', en: 'Paper', ar: 'ورقة' },
+      { icon: '✌️', fr: 'Ciseaux', en: 'Scissors', ar: 'مقص' },
+    ];
+    let me, ai, over;
+    const board = el('div', 'dom-board');
+    const result = el('div', 'quiz-q', '');
+    const row = el('div', 'color-opts');
+    const scoreLbl = el('div', 'tag', '');
+    board.append(scoreLbl, result, row);
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    function beats(a, b) { return (a - b + 3) % 3 === 1; }
+    function play(i) {
+      if (over || !shell.running || shell.paused) return;
+      const j = Math.floor(Math.random() * 3);
+      result.innerHTML = `${CHOICES[i].icon} ${tv(CHOICES[i])} — ${CHOICES[j].icon} ${tv(CHOICES[j])}`;
+      if (i === j) { sfx.click(); }
+      else if (beats(i, j)) { me++; sfx.good(); }
+      else { ai++; sfx.bad(); }
+      scoreLbl.textContent = `${me} — ${ai}`;
+      shell.setScore(me * 20);
+      if (me >= 5 || ai >= 5) {
+        over = true;
+        const win = me >= 5;
+        setTimeout(() => shell.end(win ? 100 + (me - ai) * 10 : 20, win), 700);
+      }
+    }
+    return {
+      start() {
+        me = 0; ai = 0; over = false;
+        scoreLbl.textContent = '0 — 0';
+        result.textContent = '…';
+        row.innerHTML = '';
+        CHOICES.forEach((c, i) => {
+          const b = el('button', '', `${c.icon} ${tv(c)}`);
+          b.style.background = 'var(--panel2)';
+          b.style.color = 'var(--text)';
+          b.addEventListener('click', () => play(i));
+          row.appendChild(b);
+        });
+        shell.setScore(0);
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ HIGHER OR LOWER ============ */
+const highlowGame = {
+  id: 'highlow', icon: '🃏', cat: 'solo',
+  name: { fr: 'Plus haut ou plus bas', en: 'Higher or Lower', ar: 'أعلى أم أقل' },
+  desc: { fr: 'Devinez si la prochaine carte sera plus haute ou plus basse. Série de bons pronostics !', en: 'Guess whether the next card is higher or lower. Build a streak!', ar: 'خمّن إن كانت البطاقة التالية أعلى أو أقل. ابنِ سلسلة صحيحة!' },
+  help: { fr: 'Cliquez ↑ ou ↓ · les figures valent 11+, l’as vaut 1', en: 'Click ↑ or ↓ · face cards are 11+, the ace is 1', ar: 'انقر ↑ أو ↓ · الأوراق المصورة 11+ والآص 1' },
+  create(shell) {
+    let cur, next, streak, best, over;
+    const board = el('div', 'dom-board');
+    const curCard = el('div', 'ttt-cell', '');
+    curCard.style.cssText = 'width:110px;aspect-ratio:3/4;font-size:2rem;';
+    const nxtCard = el('div', 'ttt-cell', '?');
+    nxtCard.style.cssText = 'width:110px;aspect-ratio:3/4;font-size:2rem;opacity:.75;';
+    const row = el('div', 'overlay row');
+    const up = el('button', 'btn', '⬆️ ' + ({ fr: 'Plus haut', en: 'Higher', ar: 'أعلى' }[curLang()]));
+    const down = el('button', 'btn ghost', '⬇️ ' + ({ fr: 'Plus bas', en: 'Lower', ar: 'أقل' }[curLang()]));
+    row.append(up, down);
+    const streakLbl = el('div', 'tag', '');
+    board.append(curCard, nxtCard, row, streakLbl);
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    function curLang() { return document.documentElement.lang || 'fr'; }
+    function draw() {
+      const suits = ['♠', '♥', '♦', '♣'];
+      return { v: 1 + Math.floor(Math.random() * 13), s: suits[Math.floor(Math.random() * 4)] };
+    }
+    function label(c) {
+      return ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'][c.v - 1] + c.s;
+    }
+    function guess(dirUp) {
+      if (over || !shell.running || shell.paused) return;
+      cur = next;
+      next = draw();
+      nxtCard.textContent = '?';
+      curCard.textContent = label(cur);
+      const ok = dirUp ? next.v > cur.v : next.v < cur.v;
+      if (ok) {
+        streak++;
+        best = Math.max(best, streak);
+        shell.setScore(streak * 25);
+        sfx.good();
+      } else {
+        sfx.bad();
+        over = true;
+        nxtCard.textContent = label(next);
+        setTimeout(() => shell.end(best * 25, false), 800);
+        return;
+      }
+      nxtCard.textContent = label(next);
+      streakLbl.textContent = `🔥 ${streak}`;
+    }
+    return {
+      start() {
+        streak = 0; best = 0; over = false;
+        cur = draw(); next = draw();
+        curCard.textContent = label(cur);
+        nxtCard.textContent = '?';
+        streakLbl.textContent = '🔥 0';
+        shell.setScore(0);
+        up.onclick = () => guess(true);
+        down.onclick = () => guess(false);
+        shell.onKey(e => {
+          if (e.key === 'ArrowUp') guess(true);
+          if (e.key === 'ArrowDown') guess(false);
+        });
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ BLACKJACK 21 ============ */
+const bjGame = {
+  id: 'blackjack', icon: '🂡', cat: 'solo',
+  name: { fr: 'Blackjack 21', en: 'Blackjack 21', ar: 'بلاك جاك 21' },
+  desc: { fr: 'Approchez 21 sans dépasser et battez la banque. 3 manches gagnantes !', en: 'Get close to 21 without busting and beat the dealer. 3 winning rounds!', ar: 'اقترب من 21 دون تجاوزها واهزم الموزع. 3 جولات رابحة!' },
+  help: { fr: 'Tirer = prendre une carte · Rester = passer la main', en: 'Hit = take a card · Stand = pass', ar: 'سحب = خذ بطاقة · توقف = مرر الدور' },
+  create(shell) {
+    let deck, me, dealer, wins, losses, roundOver;
+    const board = el('div', 'dom-board');
+    const dLbl = el('div', 'tag', '');
+    const dRow = el('div', '', '');
+    dRow.style.cssText = 'display:flex;gap:6px;font-size:1.6rem;min-height:44px;';
+    const mLbl = el('div', 'tag', '');
+    const mRow = el('div', '', '');
+    mRow.style.cssText = 'display:flex;gap:6px;font-size:1.6rem;min-height:44px;';
+    const result = el('div', 'quiz-q', '');
+    const row = el('div', 'overlay row');
+    const hit = el('button', 'btn', '🎯 ' + ({ fr: 'Tirer', en: 'Hit', ar: 'سحب' }[curLang()]));
+    const stand = el('button', 'btn ghost', '✋ ' + ({ fr: 'Rester', en: 'Stand', ar: 'توقف' }[curLang()]));
+    row.append(hit, stand);
+    board.append(dLbl, dRow, mLbl, mRow, result, row);
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    function curLang() { return document.documentElement.lang || 'fr'; }
+    function newDeck() {
+      deck = [];
+      for (let s = 0; s < 4; s++) for (let v = 1; v <= 13; v++) deck.push({ v, s: ['♠', '♥', '♦', '♣'][s] });
+      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    }
+    function val(cards) {
+      let t = 0, aces = 0;
+      cards.forEach(c => {
+        if (c.v === 1) { aces++; t += 11; }
+        else t += Math.min(10, c.v);
+      });
+      while (t > 21 && aces > 0) { t -= 10; aces--; }
+      return t;
+    }
+    const L = { fr: ['Tirer', 'Rester'], en: ['Hit', 'Stand'], ar: ['سحب', 'توقف'] };
+    function name(c) {
+      return ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'][c.v - 1] + c.s;
+    }
+    function render() {
+      dLbl.textContent = `🏦 ${val(dealer)}`;
+      dRow.textContent = dealer.map(c => name(c)).join(' ');
+      mLbl.textContent = `🙋 ${val(me)}`;
+      mRow.textContent = me.map(c => name(c)).join(' ');
+    }
+    function deal() {
+      me = [deck.pop(), deck.pop()];
+      dealer = [deck.pop()];
+      roundOver = false;
+      result.textContent = '';
+      render();
+      if (val(me) === 21) { endRound(true, true); }
+    }
+    function endRound(playerWin, blackjack) {
+      roundOver = true;
+      if (playerWin) wins++; else losses++;
+      shell.setScore(wins * 100);
+      result.innerHTML = playerWin
+        ? `<span style="color:var(--good)">✅ ${blackjack ? 'BLACKJACK !' : 'Gagné !'}</span> (${wins}–${losses})`
+        : `<span style="color:var(--bad)">❌ Perdu</span> (${wins}–${losses})`;
+      sfx[playerWin ? 'good' : 'bad']();
+      if (wins >= 3 || losses >= 3) {
+        const finalWin = wins >= 3;
+        setTimeout(() => shell.end(finalWin ? 300 + wins * 50 : losses * 30, finalWin), 900);
+      } else {
+        setTimeout(() => { if (shell.running && !shell.paused) deal(); }, 1100);
+      }
+    }
+    function doHit() {
+      if (roundOver || !shell.running || shell.paused) return;
+      me.push(deck.pop());
+      sfx.click();
+      render();
+      if (val(me) > 21) endRound(false);
+      else if (val(me) === 21) doStand();
+    }
+    function doStand() {
+      if (roundOver || !shell.running || shell.paused) return;
+      while (val(dealer) < 17) dealer.push(deck.pop());
+      render();
+      const mv = val(me), dv = val(dealer);
+      endRound(dv > 21 || mv > dv);
+    }
+    return {
+      start() {
+        wins = 0; losses = 0;
+        shell.setScore(0);
+        newDeck();
+        deal();
+        hit.onclick = doHit;
+        stand.onclick = doStand;
+        shell.onKey(e => {
+          if (e.key === 'h' || e.key === ' ') doHit();
+          if (e.key === 's') doStand();
+        });
+      },
+      destroy() {},
+    };
+  },
+};
+
+/* ============ MATH BLITZ ============ */
+const mathblitzGame = {
+  id: 'mathblitz', icon: '➗', cat: 'logic',
+  name: { fr: 'Blitz Maths', en: 'Math Blitz', ar: 'بلِتس الرياضيات' },
+  desc: { fr: 'Résolvez un maximum d’opérations en 30 secondes. Cerveau chauffé requis !', en: 'Solve as many operations as you can in 30 seconds. Brain required!', ar: 'حل أكبر عدد من العمليات في 30 ثانية. يلزم عقله سريع!' },
+  help: { fr: 'Tapez la réponse et validez avec Entrée', en: 'Type the answer and press Enter', ar: 'اكتب الإجابة واضغط Enter' },
+  create(shell) {
+    let a, b, op, ans, score, streak, timer, timeLeft;
+    const board = el('div', 'dom-board');
+    const q = el('div', 'quiz-q', '');
+    q.style.fontSize = '2rem';
+    const input = el('input', '');
+    input.type = 'number';
+    input.style.cssText = 'background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-size:1.3rem;width:140px;text-align:center;';
+    const streakLbl = el('div', 'tag', '');
+    board.append(q, input, streakLbl);
+    shell.stage.insertBefore(board, shell.stage.firstChild);
+    function reset() {
+      score = 0; streak = 0; timeLeft = 30;
+      shell.setScore(0);
+      next();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (shell.paused || !shell.running) return;
+        timeLeft--;
+        shell.timeEl.textContent = '⏱️ ' + timeLeft + 's';
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          shell.end(score, score >= 200);
+        }
+      }, 1000);
+    }
+    function next() {
+      const lvl = { easy: 10, normal: 20, hard: 40 }[shell.diff];
+      a = 1 + Math.floor(Math.random() * lvl);
+      b = 1 + Math.floor(Math.random() * lvl);
+      op = Math.random();
+      if (op < 0.4) { ans = a + b; op = '+'; }
+      else if (op < 0.75) { if (b > a) [a, b] = [b, a]; ans = a - b; op = '−'; }
+      else { a = Math.floor(a / 2) + 1; b = Math.floor(b / 4) + 2; ans = a * b; op = '×'; }
+      q.textContent = `${a} ${op} ${b} = ?`;
+      input.value = '';
+      input.focus();
+    }
+    function submit() {
+      if (!shell.running || shell.paused) return;
+      const v = parseInt(input.value);
+      if (Number.isNaN(v)) return;
+      if (v === ans) {
+        streak++;
+        score += 10 + streak * 2;
+        sfx.good();
+      } else {
+        streak = 0;
+        sfx.bad();
+      }
+      shell.setScore(score);
+      streakLbl.textContent = `🔥 ${streak}`;
+      next();
+    }
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    return {
+      start() { reset(); },
+      destroy() { clearInterval(timer); },
+    };
+  },
+};
+
+const DOM_GAMES_E = [whackGame, balloonGame, archeryGame, c4Game, sliderGame, lightsGame, rpsGame, highlowGame, bjGame, mathblitzGame];
+
 /* ===== js/games/index.js ===== */
-const GAMES = [...CANVAS_GAMES, ...DOM_GAMES, ...REFLEX_GAMES];
+const GAMES = [...CANVAS_GAMES, ...DOM_GAMES, ...REFLEX_GAMES, ...CANVAS_GAMES_D, ...DOM_GAMES_E];
 
 function getGame(id) {
   return GAMES.find(g => g.id === id) || null;
@@ -2936,6 +5064,120 @@ const RAW_B = [
   ['cinema', 3, 'Quel fut le premier long-métrage d’animation des studios Disney ?', 'What was the first full-length animated film of Disney studios?', ['Blanche-Neige||Snow White', 'Pinocchio', 'Bambi', 'Cendrillon||Cinderella'], 0, '« Blanche-Neige et les Sept Nains » (1937) fut le premier long-métrage animé de Disney.', '"Snow White and the Seven Dwarfs" (1937) was Disney’s first animated feature.'],
 ];
 
+/* ===== js/quiz/data-c.js ===== */
+const RAW_C = [
+  // ---------- CULTURE (10) ----------
+  ['culture', 2, 'Quel animal figure sur le logo de Paris 2024 ?', 'Which animal featured on the Paris 2024 logo?', ['Un coq||A rooster', 'Un phrygéon||A Phrygian cap', 'Un lion||A lion', 'Une tour Eiffel||The Eiffel Tower'], 1, 'La mascotte des Jeux de Paris 2024 est le Phryge, un bonnet phrygien.', 'The mascot of the Paris 2024 Games is the Phryge, a Phrygian cap.'],
+  ['culture', 2, 'Combien de cordes compte une guitare classique ?', 'How many strings does a classical guitar have?', ['4', '5', '6', '7'], 2, 'La guitare classique possède 6 cordes.', 'A classical guitar has 6 strings.'],
+  ['culture', 2, 'Quelle est la capitale de la Corée du Sud ?', 'What is the capital of South Korea?', ['Pyongyang', 'Séoul||Seoul', 'Busan', 'Tokyo'], 1, 'La capitale de la Corée du Sud est Séoul.', 'The capital of South Korea is Seoul.'],
+  ['culture', 3, 'Quel philosophe a dit « Je pense donc je suis » ?', 'Which philosopher said "I think, therefore I am"?', ['Socrate||Socrates', 'Descartes', 'Kant', 'Nietzsche'], 1, 'René Descartes a écrit « cogito ergo sum » en 1637.', 'René Descartes wrote "cogito ergo sum" in 1637.'],
+  ['culture', 2, 'Combien de joueurs composent une équipe de handball sur le terrain ?', 'How many players does a handball team field?', ['5', '6', '7', '8'], 2, 'Une équipe de handball aligne 7 joueurs dont le gardien.', 'A handball team fields 7 players including the goalkeeper.'],
+  ['culture', 1, 'De quelle couleur est le sang des poissons… non ! Quel sport pratique-t-on à Wimbledon ?', 'Which sport is played at Wimbledon?', ['Football', 'Tennis', 'Cricket', 'Golf'], 1, 'Wimbledon est le plus ancien tournoi de tennis du monde (1877).', 'Wimbledon is the oldest tennis tournament in the world (1877).'],
+  ['culture', 3, 'Quelle est la langue la plus parlée en Afrique en nombre de pays ?', 'Which language is spoken in the most African countries?', ['Français||French', 'Anglais||English', 'Arabe||Arabic', 'Swahili'], 1, 'L’anglais est langue officielle dans plus de 20 pays africains.', 'English is an official language in more than 20 African countries.'],
+  ['culture', 2, 'Quel plat est considéré comme le plat national du Japon ?', 'Which dish is considered Japan’s national dish?', ['Sushi', 'Ramen', 'Curry rice', 'Tempura'], 0, 'Les sushis sont l’emblème gastronomique du Japon dans le monde.', 'Sushi is Japan’s gastronomic emblem worldwide.'],
+  ['culture', 2, 'Combien de étoiles compte le drapeau des États-Unis ?', 'How many stars are on the flag of the United States?', ['48', '50', '51', '52'], 1, 'Le drapeau américain compte 50 étoiles, une par État.', 'The US flag has 50 stars, one per state.'],
+  ['culture', 3, 'Qui a écrit « Cent ans de solitude » ?', 'Who wrote "One Hundred Years of Solitude"?', ['Borges', 'Gabriel García Márquez', 'Neruda', 'Llosa'], 1, 'Gabriel García Márquez a publié ce chef-d’œuvre du réalisme magique en 1967.', 'Gabriel García Márquez published this masterpiece of magical realism in 1967.'],
+  // ---------- SCIENCES (10) ----------
+  ['sciences', 2, 'Quelle est l’unité de mesure de la résistance électrique ?', 'What is the unit of electrical resistance?', ['Volt', 'Ampère||Ampere', 'Ohm', 'Watt'], 2, 'La résistance se mesure en ohms (Ω).', 'Resistance is measured in ohms (Ω).'],
+  ['sciences', 2, 'Combien de planètes compte le système solaire ?', 'How many planets are in the solar system?', ['7', '8', '9', '10'], 1, 'Depuis le reclassement de Pluton en 2006, il y a 8 planètes.', 'Since Pluto’s reclassification in 2006, there are 8 planets.'],
+  ['sciences', 3, 'Quelle est la molécule qui stocke l’énergie des cellules ?', 'Which molecule stores energy in cells?', ['L’ADN||DNA', 'L’ATP||ATP', 'Le glucose||Glucose', 'L’hémoglobine||Hemoglobin'], 1, 'L’ATP (adénosine triphosphate) est la monnaie énergétique des cellules.', 'ATP (adenosine triphosphate) is the energy currency of cells.'],
+  ['sciences', 1, 'Quel astre éclaire la Lune ?', 'Which celestial body lights up the Moon?', ['Le Soleil||The Sun', 'La Terre||The Earth', 'Les étoiles||The stars', 'Mars'], 0, 'La Lune reflète la lumière du Soleil.', 'The Moon reflects sunlight.'],
+  ['sciences', 2, 'Quelle force fait tomber les objets ?', 'Which force makes objects fall?', ['Le magnétisme||Magnetism', 'La gravité||Gravity', 'La friction||Friction', 'La tension||Tension'], 1, 'La gravité attire les objets vers le centre de la Terre.', 'Gravity pulls objects toward the center of the Earth.'],
+  ['sciences', 3, 'Quel est le métal liquide à température ambiante ?', 'Which metal is liquid at room temperature?', ['Le plomb||Lead', 'Le mercure||Mercury', 'L’étain||Tin', 'Le zinc||Zinc'], 1, 'Le mercure est le seul métal liquide à température ambiante.', 'Mercury is the only metal liquid at room temperature.'],
+  ['sciences', 2, 'Quel organe filtre le sang ?', 'Which organ filters the blood?', ['Le foie||Liver', 'Les reins||Kidneys', 'La rate||Spleen', 'Le pancréas||Pancreas'], 1, 'Les reins filtrent environ 180 litres de sang par jour.', 'The kidneys filter about 180 liters of blood per day.'],
+  ['sciences', 1, 'Comment appelle-t-on l’eau à l’état solide ?', 'What is water called in its solid state?', ['La vapeur||Vapor', 'La glace||Ice', 'La brume||Mist', 'Le givre||Frost'], 1, 'L’eau solide est la glace, en dessous de 0 °C.', 'Solid water is ice, below 0 °C.'],
+  ['sciences', 2, 'Que mesure un thermomètre ?', 'What does a thermometer measure?', ['La pression||Pressure', 'La température||Temperature', 'L’humidité||Humidity', 'Le vent||Wind'], 1, 'Le thermomètre mesure la température.', 'A thermometer measures temperature.'],
+  ['sciences', 3, 'Quel satellite naturel gravite autour de Mars ?', 'Which natural moon orbits Mars?', ['La Lune||The Moon', 'Phobos', 'Europa', 'Titan'], 1, 'Mars possède deux lunes : Phobos et Déimos.', 'Mars has two moons: Phobos and Deimos.'],
+  // ---------- MATHS (10) ----------
+  ['maths', 2, 'Combien font 13 × 7 ?', 'What is 13 × 7?', ['81', '91', '93', '97'], 1, '13 × 7 = 91.', '13 × 7 = 91.'],
+  ['maths', 2, 'Quel est le prochain nombre premier après 50 ?', 'What is the next prime number after 50?', ['51', '53', '55', '57'], 1, '53 est premier ; 51 = 3 × 17 et 57 = 3 × 19.', '53 is prime; 51 = 3 × 17 and 57 = 3 × 19.'],
+  ['maths', 1, 'Combien font 100 − 37 ?', 'What is 100 − 37?', ['63', '64', '67', '73'], 0, '100 − 37 = 63.', '100 − 37 = 63.'],
+  ['maths', 2, 'Un cercle a combien de degrés ?', 'How many degrees are in a circle?', ['180°', '270°', '360°', '400°'], 2, 'Un tour complet mesure 360°.', 'A full turn is 360°.'],
+  ['maths', 3, 'Quelle est la dérivée de x² ?', 'What is the derivative of x²?', ['x', '2x', 'x³/3', '2'], 1, 'La dérivée de x² est 2x.', 'The derivative of x² is 2x.'],
+  ['maths', 2, 'Combien font 2⁵ ?', 'What is 2⁵?', ['16', '25', '32', '64'], 2, '2⁵ = 2 × 2 × 2 × 2 × 2 = 32.', '2⁵ = 2 × 2 × 2 × 2 × 2 = 32.'],
+  ['maths', 1, 'Combien y a-t-il de minutes dans 2 heures ?', 'How many minutes are in 2 hours?', ['100', '110', '120', '240'], 2, '2 heures = 2 × 60 = 120 minutes.', '2 hours = 2 × 60 = 120 minutes.'],
+  ['maths', 3, 'Quelle est la médiane de 3, 7, 9, 15, 21 ?', 'What is the median of 3, 7, 9, 15, 21?', ['7', '9', '12', '15'], 1, 'La valeur du milieu de la liste triée est 9.', 'The middle value of the sorted list is 9.'],
+  ['maths', 2, 'Quel est le volume d’un cube de côté 3 ?', 'What is the volume of a cube with side 3?', ['9', '18', '27', '36'], 2, 'Volume = côté³ = 3 × 3 × 3 = 27.', 'Volume = side³ = 3 × 3 × 3 = 27.'],
+  ['maths', 2, 'Si un article coûte 80 € et perd 25 %, quel est son nouveau prix ?', 'If an item costs €80 and loses 25%, what is the new price?', ['55 €', '60 €', '65 €', '70 €'], 1, '80 − 25 % de 80 = 80 − 20 = 60 €.', '80 − 25% of 80 = 80 − 20 = €60.'],
+  // ---------- HISTOIRE (10) ----------
+  ['histoire', 2, 'Quelle dynastie a construit le Taj Mahal ?', 'Which dynasty built the Taj Mahal?', ['Les Moghols||The Mughals', 'Les Ottomans||The Ottomans', 'Les Ming', 'Les Romains||The Romans'], 0, 'L’empereur moghol Shah Jahan a fait construire le Taj Mahal au XVIIe siècle.', 'Mughal emperor Shah Jahan built the Taj Mahal in the 17th century.'],
+  ['histoire', 2, 'Qui fut le célèbre roi de Macédoine élève d’Aristote ?', 'Who was the famous King of Macedon, student of Aristotle?', ['César||Caesar', 'Alexandre le Grand||Alexander the Great', 'Hannibal', 'Périclès||Pericles'], 1, 'Alexandre le Grand a conquis un immense empire au IVe siècle av. J.-C.', 'Alexander the Great conquered a vast empire in the 4th century BC.'],
+  ['histoire', 1, 'Quelle invention est attribuée à Gutenberg ?', 'Which invention is credited to Gutenberg?', ['Le télégraphe||The telegraph', 'L’imprimerie||The printing press', 'La machine à vapeur||The steam engine', 'La roue||The wheel'], 1, 'Gutenberg a mis au point l’imprimerie à caractères mobiles vers 1450.', 'Gutenberg developed the movable-type printing press around 1450.'],
+  ['histoire', 3, 'En quelle année la guerre d’Algérie a-t-elle commencé ?', 'In which year did the Algerian War begin?', ['1945', '1954', '1958', '1962'], 1, 'La guerre d’Algérie a débuté le 1er novembre 1954.', 'The Algerian War began on November 1, 1954.'],
+  ['histoire', 2, 'Quel explorateur a fait le premier tour du monde (expédition achevée par son équipage) ?', 'Which explorer led the first circumnavigation (completed by his crew)?', ['Magellan', 'Cook', 'Drake', 'Vespucci'], 0, 'L’expédition de Magellan (1519-1522) a bouclé le premier tour du monde.', 'Magellan’s expedition (1519-1522) completed the first circumnavigation.'],
+  ['histoire', 2, 'Quelle cité antique était célèbre pour sa bibliothèque et son phare ?', 'Which ancient city was famous for its library and lighthouse?', ['Rome', 'Athènes||Athens', 'Alexandrie||Alexandria', 'Carthage'], 2, 'Alexandrie abritait la grande bibliothèque et le phare, merveille du monde.', 'Alexandria housed the Great Library and the Lighthouse, a wonder of the world.'],
+  ['histoire', 1, 'Qui était Cléopâtre ?', 'Who was Cleopatra?', ['Une reine grecque||A Greek queen', 'Une reine d’Égypte||A queen of Egypt', 'Une impératrice romaine||A Roman empress', 'Une déesse||A goddess'], 1, 'Cléopâtre VII était la dernière reine d’Égypte antique.', 'Cleopatra VII was the last queen of ancient Egypt.'],
+  ['histoire', 3, 'Quel traité a mis fin à la Première Guerre mondiale en 1919 ?', 'Which treaty ended World War I in 1919?', ['Traité de Vienne||Treaty of Vienna', 'Traité de Versailles||Treaty of Versailles', 'Traité de Rome||Treaty of Rome', 'Traité de Paris||Treaty of Paris'], 1, 'Le traité de Versailles (1919) a officiellement clos la Première Guerre mondiale.', 'The Treaty of Versailles (1919) officially ended World War I.'],
+  ['histoire', 2, 'Quelle reine d’Angleterre a régné 63 ans au XIXe siècle ?', 'Which English queen reigned for 63 years in the 19th century?', ['Élisabeth I||Elizabeth I', 'Victoria', 'Marie||Mary', 'Anne'], 1, 'La reine Victoria a régné de 1837 à 1901 : l’ère victorienne.', 'Queen Victoria reigned from 1837 to 1901: the Victorian era.'],
+  ['histoire', 2, 'Dans quel pays la révolution industrielle a-t-elle commencé ?', 'In which country did the Industrial Revolution begin?', ['France', 'Angleterre||England', 'États-Unis||USA', 'Allemagne||Germany'], 1, 'La révolution industrielle a démarré en Angleterre au XVIIIe siècle.', 'The Industrial Revolution began in England in the 18th century.'],
+  // ---------- GEO (10) ----------
+  ['geo', 2, 'Quel est le plus grand pays du monde en superficie ?', 'What is the largest country in the world by area?', ['Canada', 'Chine||China', 'Russie||Russia', 'États-Unis||USA'], 2, 'La Russie couvre environ 17 millions de km².', 'Russia covers about 17 million km².'],
+  ['geo', 2, 'Quelle ville est surnommée « la Ville éternelle » ?', 'Which city is called "the Eternal City"?', ['Athènes||Athens', 'Rome', 'Le Caire||Cairo', 'Istanbul'], 1, 'Rome est surnommée la Ville éternelle.', 'Rome is nicknamed the Eternal City.'],
+  ['geo', 1, 'Sur quel continent se trouve l’Égypte ?', 'On which continent is Egypt?', ['Asie', 'Afrique||Africa', 'Europe', 'Océanie||Oceania'], 1, 'L’Égypte se trouve en Afrique du Nord.', 'Egypt is in North Africa.'],
+  ['geo', 3, 'Quel est le lac le plus profond du monde ?', 'What is the deepest lake in the world?', ['Lac Supérieur||Lake Superior', 'Lac Baïkal||Lake Baikal', 'Lac Titicaca', 'Lac Victoria||Lake Victoria'], 1, 'Le lac Baïkal (Russie) atteint 1 642 mètres de profondeur.', 'Lake Baikal (Russia) reaches 1,642 meters deep.'],
+  ['geo', 2, 'Quel fleuve traverse Paris ?', 'Which river flows through Paris?', ['Le Rhône||The Rhône', 'La Seine', 'La Loire', 'Le Danube||The Danube'], 1, 'La Seine traverse Paris d’est en ouest.', 'The Seine flows through Paris from east to west.'],
+  ['geo', 2, 'Quel pays possède le plus de pyramides ?', 'Which country has the most pyramids?', ['Égypte||Egypt', 'Mexique||Mexico', 'Soudan||Sudan', 'Pérou||Peru'], 2, 'Le Soudan compte environ 250 pyramides, plus que l’Égypte.', 'Sudan has about 250 pyramids, more than Egypt.'],
+  ['geo', 1, 'Quelle est la capitale de l’Italie ?', 'What is the capital of Italy?', ['Milan', 'Rome', 'Naples', 'Turin||Turin'], 1, 'Rome est la capitale de l’Italie.', 'Rome is the capital of Italy.'],
+  ['geo', 3, 'Quelle ville est la plus peuplée du monde (agglomération) ?', 'Which is the most populous city in the world (metro area)?', ['New York', 'Tokyo', 'Delhi', 'Shanghai'], 1, 'L’agglomération de Tokyo dépasse 37 millions d’habitants.', 'The Tokyo metro area exceeds 37 million people.'],
+  ['geo', 2, 'Quel désert couvre une grande partie du nord de l’Afrique ?', 'Which desert covers much of northern Africa?', ['Gobi', 'Sahara', 'Atacama', 'Kalahari'], 1, 'Le Sahara s’étend sur plus de 9 millions de km².', 'The Sahara stretches over more than 9 million km².'],
+  ['geo', 2, 'Quel pays est à la fois en Europe et en Asie ?', 'Which country is in both Europe and Asia?', ['Grèce||Greece', 'Turquie||Turkey', 'Italie||Italy', 'Égypte||Egypt'], 1, 'La Turquie s’étend sur les deux continents, séparés par le Bosphore.', 'Turkey spans both continents, separated by the Bosphorus.'],
+  // ---------- TECH (10) ----------
+  ['tech', 2, 'Que signifie « Wi-Fi » officiellement ?', 'What does "Wi-Fi" officially stand for?', ['Wireless Fidelity', 'Rien, c’est un nom inventé||Nothing, it’s an invented name', 'Wide Internet Finder', 'Wireless Internet Fiber'], 1, '« Wi-Fi » ne signifie rien : c’est un nom de marque inventé par une agence de marketing.', '"Wi-Fi" means nothing: it’s a brand name invented by a marketing agency.'],
+  ['tech', 1, 'Quelle application est connue pour ses messages éphémères ?', 'Which app is known for disappearing messages?', ['WhatsApp', 'Snapchat', 'LinkedIn', 'Telegram'], 1, 'Snapchat a popularisé les messages éphémères.', 'Snapchat popularized disappearing messages.'],
+  ['tech', 2, 'Quelle entreprise possède Instagram et WhatsApp ?', 'Which company owns Instagram and WhatsApp?', ['Google', 'Meta', 'Apple', 'ByteDance'], 1, 'Meta (ex-Facebook) a racheté Instagram en 2012 et WhatsApp en 2014.', 'Meta (formerly Facebook) acquired Instagram in 2012 and WhatsApp in 2014.'],
+  ['tech', 2, 'Quel format de fichier sert aux images vectorielles ?', 'Which file format is used for vector images?', ['.jpg', '.svg', '.mp3', '.zip'], 1, 'Le format SVG stocke des images vectorielles redimensionnables.', 'The SVG format stores scalable vector images.'],
+  ['tech', 3, 'Quel est le nom du processeur quantique de Google ?', 'What is the name of Google’s quantum processor?', ['Watson', 'Sycamore', 'Deep Blue', 'Summit'], 1, 'Sycamore est le processeur quantique de Google (suprématie quantique revendiquée en 2019).', 'Sycamore is Google’s quantum processor (quantum supremacy claimed in 2019).'],
+  ['tech', 1, 'Quel objet connecté permet de suivre ses pas et son sommeil ?', 'Which wearable device tracks steps and sleep?', ['Une clé USB||A USB stick', 'Une montre connectée||A smartwatch', 'Une imprimante||A printer', 'Une enceinte||A speaker'], 1, 'Les montres connectées suivent l’activité physique.', 'Smartwatches track physical activity.'],
+  ['tech', 2, 'Que signifie « Open Source » ?', 'What does "Open Source" mean?', ['Gratuit||Free', 'Code source accessible||Source code accessible', 'Sans publicité||Ad-free', 'Ultra rapide||Ultra fast'], 1, 'Open source : le code est visible, utilisable et modifiable par tous.', 'Open source: the code is visible, usable and modifiable by anyone.'],
+  ['tech', 3, 'Quelle entreprise a développé ChatGPT ?', 'Which company developed ChatGPT?', ['Google', 'OpenAI', 'Meta', 'Microsoft'], 1, 'ChatGPT a été développé par OpenAI et lancé en novembre 2022.', 'ChatGPT was developed by OpenAI and launched in November 2022.'],
+  ['tech', 2, 'Quel câble relie un écran à un ordinateur en HD ?', 'Which cable connects a screen to a computer in HD?', ['HDMI', 'RJ45', 'Jack', 'USB-A 2.0'], 0, 'Le câble HDMI transmet image et son en haute définition.', 'The HDMI cable carries HD video and audio.'],
+  ['tech', 1, 'Quelle icône représente le enregistrement sur la plupart des lecteurs ?', 'Which icon represents recording on most players?', ['▶', '⏸', '⏺', '⏭'], 2, 'Le cercle rouge ⏺ symbolise l’enregistrement.', 'The red circle ⏺ symbolizes recording.'],
+  // ---------- INFO (10) ----------
+  ['info', 2, 'Quel langage est principalement utilisé pour l’intelligence artificielle ?', 'Which language is mainly used for artificial intelligence?', ['HTML', 'Python', 'CSS', 'Bash'], 1, 'Python domine l’IA grâce à ses bibliothèques (TensorFlow, PyTorch).', 'Python dominates AI thanks to its libraries (TensorFlow, PyTorch).'],
+  ['info', 2, 'Que fait une fonction de hachage ?', 'What does a hash function do?', ['Elle chiffre des données||It encrypts data', 'Elle transforme des données en empreinte fixe||It turns data into a fixed fingerprint', 'Elle compresse des fichiers||It compresses files', 'Elle sauvegarde des données||It backs up data'], 1, 'Le hachage produit une empreinte unique et irréversible de données.', 'Hashing produces a unique, irreversible fingerprint of data.'],
+  ['info', 3, 'Quelle est la complexité de la recherche binaire ?', 'What is the complexity of binary search?', ['O(n)', 'O(log n)', 'O(n²)', 'O(1)'], 1, 'La recherche binaire divise l’espace par 2 à chaque étape : O(log n).', 'Binary search halves the search space each step: O(log n).'],
+  ['info', 1, 'Quel symbole désigne un dossier dans un chemin de fichier ?', 'Which symbol separates folders in a file path?', ['|', '/', '>', '~'], 1, 'Le slash « / » sépare les dossiers dans un chemin.', 'The slash "/" separates folders in a path.'],
+  ['info', 2, 'Qu’est-ce qu’un algorithme ?', 'What is an algorithm?', ['Un virus||A virus', 'Une suite d’étapes pour résoudre un problème||A sequence of steps to solve a problem', 'Un composant électronique||An electronic component', 'Un mot de passe||A password'], 1, 'Un algorithme est une suite d’instructions précises pour accomplir une tâche.', 'An algorithm is a precise sequence of instructions to accomplish a task.'],
+  ['info', 2, 'Quelle extension correspond à un document Word moderne ?', 'Which extension corresponds to a modern Word document?', ['.txt', '.docx', '.html', '.exe'], 1, 'Les documents Word modernes utilisent l’extension .docx.', 'Modern Word documents use the .docx extension.'],
+  ['info', 1, 'Que fait le bouton « Actualiser » d’un navigateur ?', 'What does a browser’s "Refresh" button do?', ['Ferme la page||Closes the page', 'Recharge la page||Reloads the page', 'Imprime la page||Prints the page', 'Ajoute un favori||Adds a bookmark'], 1, 'Actualiser recharge la page depuis le serveur.', 'Refresh reloads the page from the server.'],
+  ['info', 3, 'Quel protocole transporte les pages web ?', 'Which protocol carries web pages?', ['FTP', 'HTTP/HTTPS', 'SMTP', 'SSH'], 1, 'HTTP et HTTPS transportent les pages web.', 'HTTP and HTTPS carry web pages.'],
+  ['info', 2, 'Qu’est-ce qu’un emoji ?', 'What is an emoji?', ['Un virus||A virus', 'Un petit pictogramme exprimant une émotion||A small pictogram expressing an emotion', 'Un fichier||A file', 'Un site web||A website'], 1, 'Un emoji est un pictogramme normalisé utilisé dans les messages.', 'An emoji is a standardized pictogram used in messages.'],
+  ['info', 1, 'Combien de boutons principaux compte une souris classique ?', 'How many main buttons does a standard mouse have?', ['1', '2', '3', '5'], 1, 'Une souris classique a 2 boutons principaux : gauche et droit.', 'A standard mouse has 2 main buttons: left and right.'],
+  // ---------- SPORT (10) ----------
+  ['sport', 2, 'Combien de temps dure un match de basket NBA (quarts) ?', 'How long is an NBA basketball game (quarters total)?', ['32 min', '40 min', '48 min', '60 min'], 2, 'Un match NBA compte 4 quarts-temps de 12 minutes, soit 48 minutes.', 'An NBA game has 4 quarters of 12 minutes, i.e. 48 minutes.'],
+  ['sport', 2, 'Dans quel sport parle-t-on de « knock-out » ?', 'In which sport is there a "knock-out"?', ['Natation||Swimming', 'Boxe', 'Cyclisme||Cycling', 'Tennis'], 1, 'Le knock-out met fin au combat en boxe.', 'A knock-out ends a boxing match.'],
+  ['sport', 1, 'Combien de joueurs composent une équipe de handball ?', 'How many players are on a handball team?', ['6', '7', '8', '11'], 1, 'Une équipe de handball compte 7 joueurs sur le terrain.', 'A handball team has 7 players on the court.'],
+  ['sport', 2, 'Quel pays a remporté le plus de Coupes du monde de football ?', 'Which country has won the most Football World Cups?', ['Allemagne||Germany', 'Italie||Italy', 'Brésil||Brazil', 'Argentine||Argentina'], 2, 'Le Brésil détient le record avec 5 Coupes du monde.', 'Brazil holds the record with 5 World Cups.'],
+  ['sport', 2, 'Quelle est la hauteur d’un panier de basket ?', 'How high is a basketball hoop?', ['2,44 m', '3,05 m', '3,50 m', '4,05 m'], 1, 'Le panier est fixé à 3,05 mètres du sol.', 'The hoop is 3.05 meters above the floor.'],
+  ['sport', 3, 'Combien de joueurs composent une équipe de rugby à XV sur le terrain ?', 'How many players are on a rugby union team on the pitch?', ['13', '15', '17', '11'], 1, 'Le rugby à XV oppose 15 joueurs par équipe.', 'Rugby union fields 15 players per team.'],
+  ['sport', 1, 'Quel sport se joue avec une raquette et un volant ?', 'Which sport is played with a racket and a shuttlecock?', ['Tennis', 'Badminton', 'Squash', 'Ping-pong||Table tennis'], 1, 'Le badminton se joue avec un volant.', 'Badminton is played with a shuttlecock.'],
+  ['sport', 2, 'Quelle couleur de maillot distingue le leader du Tour de France ?', 'Which jersey marks the Tour de France leader?', ['Vert||Green', 'Jaune||Yellow', 'Blanc||White', 'Rouge||Red'], 1, 'Le maillot jaune habille le leader du classement général.', 'The yellow jersey is worn by the overall leader.'],
+  ['sport', 2, 'Combien de manches y a-t-il dans un match de volleyball en salle (généralement) ?', 'How many sets are in an indoor volleyball match (usually)?', ['2 gagnants sur 3||Best of 3', '3 gagnants sur 5||Best of 5', '4 gagnants sur 7||Best of 7', '1 seul||Single'], 1, 'Le volleyball se joue généralement en 3 manches gagnantes sur 5.', 'Indoor volleyball is usually best of 5 sets.'],
+  ['sport', 3, 'Quel est le nom du record de vitesse à la nage 50 m ? Non — combien de points vaut un panier à 3 points au basket ?', 'How many points is a 3-pointer worth in basketball?', ['2', '3', '4', '1'], 1, 'Un panier réussi derrière la ligne des 6,75 m vaut 3 points.', 'A shot from behind the 6.75 m line is worth 3 points.'],
+  // ---------- NATURE (10) ----------
+  ['nature', 2, 'Quel animal est le plus grand prédateur terrestre ?', 'Which is the largest land predator?', ['Ours polaire||Polar bear', 'Lion', 'Tigre', 'Crocodile'], 0, 'L’ours polaire est le plus grand prédateur terrestre (jusqu’à 800 kg).', 'The polar bear is the largest land predator (up to 800 kg).'],
+  ['nature', 1, 'Quel animal donne du lait ?', 'Which animal gives milk?', ['Le coq||The rooster', 'La vache||The cow', 'Le pigeon||The pigeon', 'Le poisson||The fish'], 1, 'Seuls les mammifères comme la vache produisent du lait.', 'Only mammals like cows produce milk.'],
+  ['nature', 2, 'Quel est l’oiseau le plus rapide du monde (piqué) ?', 'What is the fastest bird in the world (dive)?', ['Aigle||Eagle', 'Faucon pèlerin||Peregrine falcon', 'Hirondelle||Swallow', 'Autruche||Ostrich'], 1, 'Le faucon pèlerin dépasse 350 km/h en piqué.', 'The peregrine falcon exceeds 350 km/h in a dive.'],
+  ['nature', 2, 'Que fait un serpent pour avaler de grosses proies ?', 'How does a snake swallow large prey?', ['Il mâche longtemps||It chews for a long time', 'Ses mâchoires s’écartent||Its jaws spread apart', 'Il découpe sa proie||It cuts its prey', 'Il attend que la proie fond||He waits for prey to melt'], 1, 'Les mâchoires du serpent sont très souples et s’écartent pour avaler.', 'A snake’s jaws are very flexible and spread apart to swallow.'],
+  ['nature', 3, 'Quel arbre est le plus grand du monde ?', 'Which tree is the tallest in the world?', ['Baobab', 'Séquoia géant||Giant sequoia', 'Chêne||Oak', 'Eucalyptus'], 1, 'Hyperion, un séquoia de Californie, dépasse 115 mètres.', 'Hyperion, a California sequoia, tops 115 meters.'],
+  ['nature', 1, 'Combien de pattes a un chat ?', 'How many legs does a cat have?', ['2', '4', '6', '8'], 1, 'Le chat, comme tous les mammifères terrestres typiques, a 4 pattes.', 'A cat, like typical land mammals, has 4 legs.'],
+  ['nature', 2, 'Quel insecte pollinise les fleurs ?', 'Which insect pollinates flowers?', ['Moustique||Mosquito', 'Abeille||Bee', 'Cafard||Cockroach', 'Puce||Flea'], 1, 'Les abeilles transportent le pollen de fleur en fleur.', 'Bees carry pollen from flower to flower.'],
+  ['nature', 2, 'Où vivent les pingouins empereurs ?', 'Where do emperor penguins live?', ['Arctique||The Arctic', 'Antarctique||Antarctica', 'Alaska', 'Australie||Australia'], 1, 'Les pingouins empereurs vivent en Antarctique.', 'Emperor penguins live in Antarctica.'],
+  ['nature', 3, 'Quelle est la substance la plus dure produite par un être vivant ?', 'What is the hardest substance produced by a living being?', ['L’os||Bone', 'L’émail dentaire||Tooth enamel', 'La coquille||The shell', 'Le bois||Wood'], 1, 'L’émail dentaire est la substance la plus dure du corps humain.', 'Tooth enamel is the hardest substance in the human body.'],
+  ['nature', 1, 'Quel phénomène naturel produit la pluie ?', 'Which natural process produces rain?', ['La photosynthèse||Photosynthesis', 'La condensation des nuages||Cloud condensation', 'Les marées||Tides', 'L’érosion||Erosion'], 1, 'La vapeur d’eau condensée dans les nuages retombe en pluie.', 'Water vapor condensed in clouds falls as rain.'],
+  // ---------- CINEMA (10) ----------
+  ['cinema', 2, 'Quel film de super-héros a lancé le MCU en 2008 ?', 'Which superhero film launched the MCU in 2008?', ['Iron Man', 'Hulk', 'Thor', 'Captain America'], 0, '« Iron Man » (2008) a lancé l’univers cinématographique Marvel.', '"Iron Man" (2008) launched the Marvel Cinematic Universe.'],
+  ['cinema', 2, 'Qui interprète Leonardo… non : quel acteur joue Neo dans « Matrix » ?', 'Which actor plays Neo in "The Matrix"?', ['Keanu Reeves', 'Will Smith', 'Brad Pitt', 'Tom Cruise'], 0, 'Keanu Reeves incarne Neo dans « Matrix ».', 'Keanu Reeves plays Neo in "The Matrix".'],
+  ['cinema', 1, 'Quelle couleur a le petit robot WALL-E ?', 'What color is the robot WALL-E?', ['Rouge||Red', 'Jaune||Yellow', 'Bleu||Blue', 'Vert||Green'], 1, 'WALL-E est un petit robot jaune des studios Pixar.', 'WALL-E is a little yellow robot from Pixar.'],
+  ['cinema', 2, 'Quelle franchise met en scène Buzz l’Éclair ?', 'Which franchise features Buzz Lightyear?', ['Les Indestructibles||The Incredibles', 'Toy Story', 'Cars', 'Up'], 1, 'Buzz l’Éclair est un personnage de « Toy Story ».', 'Buzz Lightyear is a character in "Toy Story".'],
+  ['cinema', 3, 'Qui a réalisé « Pulp Fiction » ?', 'Who directed "Pulp Fiction"?', ['Martin Scorsese', 'Quentin Tarantino', 'Coen', 'David Fincher'], 1, 'Quentin Tarantino a réalisé « Pulp Fiction » en 1994.', 'Quentin Tarantino directed "Pulp Fiction" in 1994.'],
+  ['cinema', 2, 'Dans « Harry Potter », quelle position Harry occupe-t-il en quidditch ?', 'In "Harry Potter", what position does Harry play in quidditch?', ['Gardien||Keeper', 'Attrapeur||Seeker', 'Batteur||Beater', 'Poursuiveur||Chaser'], 1, 'Harry est l’attrapeur de l’équipe de Gryffondor.', 'Harry is the Seeker of the Gryffindor team.'],
+  ['cinema', 1, 'Quel animal est Nemo dans le dessin animé ?', 'What animal is Nemo in the animated film?', ['Un poisson-clown||A clownfish', 'Un requin||A shark', 'Une tortue||A turtle', 'Un dauphin||A dolphin'], 0, 'Nemo est un petit poisson-clown du film « Le Monde de Nemo ».', 'Nemo is a little clownfish from "Finding Nemo".'],
+  ['cinema', 2, 'Quelle ville héberge le festival du film le plus célèbre du monde ?', 'Which city hosts the world’s most famous film festival?', ['Venise', 'Cannes', 'Berlin', 'Los Angeles'], 1, 'Le Festival de Cannes est le plus prestigieux du monde.', 'The Cannes Film Festival is the most prestigious in the world.'],
+  ['cinema', 3, 'Quel film a été le premier à utiliser le son synchronisé en 1927 ?', 'Which film first used synchronized sound in 1927?', ['Metropolis', 'Le Chanteur de jazz||The Jazz Singer', 'Nosferatu', 'Le Mécano de la General||The General'], 1, '« Le Chanteur de jazz » (1927) est le premier film parlant.', '"The Jazz Singer" (1927) was the first talkie.'],
+  ['cinema', 2, 'Quelle série coréenne de 2021 est devenue un phénomène mondial Netflix ?', 'Which 2021 Korean series became a global Netflix phenomenon?', ['Squid Game', 'Sweet Home', 'Kingdom', 'Alice in Borderland'], 0, '« Squid Game » est devenue la série la plus regardée de Netflix.', '"Squid Game" became Netflix’s most-watched series.'],
+];
+
 /* ===== js/quiz/data.js ===== */
 function splitOpt(o) {
   const i = o.indexOf('||');
@@ -2943,9 +5185,9 @@ function splitOpt(o) {
   return [o.slice(0, i), o.slice(i + 2)];
 }
 
-function build(raw) {
+function build(raw, suffix = '') {
   return raw.map(([cat, d, qFr, qEn, opts, a, eFr, eEn], i) => ({
-    id: cat + '-' + i,
+    id: cat + suffix + '-' + i,
     cat,
     d,
     q: { fr: qFr, en: qEn },
@@ -2955,7 +5197,7 @@ function build(raw) {
   }));
 }
 
-const QUESTIONS = [...build(RAW_A), ...build(RAW_B)];
+const QUESTIONS = [...build(RAW_A), ...build(RAW_B), ...build(RAW_C, 'c')];
 
 function questionsByCat(catId) {
   return QUESTIONS.filter(q => q.cat === catId);
@@ -3057,6 +5299,8 @@ function runQuiz(root, cat, diff, challenge) {
   if (pool.length < 5) pool = QUESTIONS.filter(q => q.cat === cat.id);
   const qs = shuffle(pool).slice(0, Math.min(10, pool.length));
   let idx = 0, correct = 0, timerId = null, timeLeft = timePerQ, answered = false;
+  let fiftyUsed = false, skipUsed = false;
+  const history = [];
 
   const view = el('div', 'view quiz-play');
   const head = el('div', 'quiz-head');
@@ -3066,9 +5310,38 @@ function runQuiz(root, cat, diff, challenge) {
   const bar = el('div', 'timerbar');
   const barFill = el('div', '');
   bar.appendChild(barFill);
+  const help = el('div', 'quiz-help');
+  const fiftyBtn = el('button', 'btn ghost small', '50/50');
+  const skipBtn = el('button', 'btn ghost small', '⏭️ ' + t('quiz.skip'));
+  fiftyBtn.addEventListener('click', () => {
+    if (fiftyUsed || answered) return;
+    fiftyUsed = true;
+    fiftyBtn.disabled = true;
+    const q = qs[idx];
+    const wrong = q.o.map((_, i) => i).filter(i => i !== q.a);
+    shuffle(wrong).slice(0, 2).forEach(i => {
+      const b = qbox.querySelectorAll('.quiz-opt')[i];
+      b.disabled = true;
+      b.classList.add('removed');
+    });
+    sfx.click();
+  });
+  skipBtn.addEventListener('click', () => {
+    if (skipUsed || answered) return;
+    skipUsed = true;
+    skipBtn.disabled = true;
+    clearInterval(timerId);
+    answered = true;
+    history.push({ q: qs[idx], picked: -2, ok: false, skipped: true });
+    sfx.click();
+    idx++;
+    if (idx < qs.length) showQuestion();
+    else finish();
+  });
+  help.append(fiftyBtn, skipBtn);
   head.append(prog, scoreLbl, timerLbl);
   const qbox = el('div', 'card quiz-qbox');
-  view.append(head, bar, qbox);
+  view.append(head, bar, help, qbox);
   root.appendChild(view);
 
   function updateHead() {
@@ -3098,6 +5371,8 @@ function runQuiz(root, cat, diff, challenge) {
 
   function showQuestion() {
     answered = false;
+    fiftyBtn.disabled = fiftyUsed;
+    skipBtn.disabled = skipUsed;
     const q = qs[idx];
     qbox.innerHTML = '';
     qbox.appendChild(el('div', 'quiz-q', tv(q.q)));
@@ -3122,6 +5397,7 @@ function runQuiz(root, cat, diff, challenge) {
 
   function reveal(picked, timedOut) {
     const q = qs[idx];
+    history.push({ q, picked: timedOut ? -1 : picked, ok: picked === q.a, skipped: false });
     const buttons = qbox.querySelectorAll('.quiz-opt');
     buttons.forEach((b, i) => {
       b.disabled = true;
@@ -3148,7 +5424,7 @@ function runQuiz(root, cat, diff, challenge) {
 
   function finish() {
     clearInterval(timerId);
-    const total = qs.length;
+    const total = history.length || qs.length;
     const pct = Math.round(correct / total * 100);
     const isRec = setQuizBest(cat.id, correct, total, pct);
     if (pct === 100) markPerfectQuiz();
@@ -3174,9 +5450,24 @@ function runQuiz(root, cat, diff, challenge) {
     backBtn.addEventListener('click', () => { sfx.click(); buildQuizWorld(root); });
     row.append(replay, backBtn);
     card.append(ring, summary, row);
+    if (history.length) {
+      const revTitle = el('h3', 'section-title', '📋 ' + t('quiz.review'));
+      const rev = el('div', 'quiz-review');
+      history.forEach((h, i) => {
+        const item = el('div', 'card rev-item' + (h.skipped ? ' skipped' : h.ok ? ' ok' : ' ko'));
+        const yourA = h.skipped ? '⏭️ ' + t('quiz.skipped') : h.picked === -1 ? '⏱️ ' + t('quiz.timesUp') : LETTERS[h.picked] + '. ' + tv(h.q.o[h.picked]);
+        item.innerHTML = `<div class="rev-q"><b>${i + 1}.</b> ${tv(h.q.q)}</div>
+          <div class="rev-a"><span>${h.ok ? '✅' : '❌'} ${yourA}</span></div>
+          <div class="rev-a good"><span>✅ ${LETTERS[h.q.a]}. ${tv(h.q.o[h.q.a])}</span></div>
+          <div class="rev-exp">${tv(h.q.e)}</div>`;
+        rev.appendChild(item);
+      });
+      res.append(revTitle, rev);
+    }
     res.appendChild(card);
     root.appendChild(res);
     sfx.win();
+    if (pct >= 80) confetti.burst(0.5, 0.35, 120);
   }
 
   showQuestion();
@@ -3652,8 +5943,316 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+/* ===== js/duel.js ===== */
+function buildDuel(root) {
+  root.innerHTML = '';
+  const view = el('div', 'view');
+  view.appendChild(el('h2', 'view-title', '\u2694\ufe0f ' + t('duel.title')));
+  view.appendChild(el('p', 'view-sub', t('duel.sub')));
+
+  const setup = el('div', 'card duel-setup');
+  const p1 = el('input', 'duel-name');
+  p1.type = 'text'; p1.maxLength = 14; p1.placeholder = t('duel.p1');
+  p1.value = store.get('duel_p1', '');
+  const p2 = el('input', 'duel-name');
+  p2.type = 'text'; p2.maxLength = 14; p2.placeholder = t('duel.p2');
+  p2.value = store.get('duel_p2', '');
+  const vs = el('span', 'duel-vs', 'VS');
+  const row = el('div', 'duel-names');
+  row.append(p1, vs, p2);
+  setup.appendChild(row);
+  view.appendChild(setup);
+
+  const choose = el('h3', 'section-title', t('duel.choose'));
+  view.appendChild(choose);
+
+  const grid = el('div', 'quiz-grid');
+  const games = [
+    { id: 'reaction', icon: '\u26a1', name: () => t('duel.gReaction'), desc: () => t('duel.gReactionDesc'), run: runReaction },
+    { id: 'ttt', icon: '\u2758', name: () => t('duel.gTtt'), desc: () => t('duel.gTttDesc'), run: runTtt },
+    { id: 'c4', icon: '\ud83d\udd35', name: () => t('duel.gC4'), desc: () => t('duel.gC4Desc'), run: runC4 },
+    { id: 'math', icon: '\ud83e\uddee', name: () => t('duel.gMath'), desc: () => t('duel.gMathDesc'), run: runMath },
+  ];
+  games.forEach(g => {
+    const card = el('button', 'card quiz-cat');
+    card.style.textAlign = 'left';
+    card.innerHTML = `<span class="ico">${g.icon}</span><h3>${g.name()}</h3><div class="cnt">${g.desc()}</div>`;
+    card.addEventListener('click', () => {
+      sfx.click();
+      const n1 = p1.value.trim() || t('duel.p1Default');
+      const n2 = p2.value.trim() || t('duel.p2Default');
+      store.set('duel_p1', p1.value.trim());
+      store.set('duel_p2', p2.value.trim());
+      openDuel(root, g, n1, n2);
+    });
+    grid.appendChild(card);
+  });
+  view.appendChild(grid);
+  root.appendChild(view);
+}
+
+function openDuel(root, g, n1, n2) {
+  const sess = { n1, n2, w1: 0, w2: 0, ties: 0 };
+  const view = el('div', 'view duel-play');
+  const head = el('div', 'card duel-head');
+  const s1 = el('span', 'duel-p1', '');
+  const mid = el('span', 'duel-mid', '');
+  const s2 = el('span', 'duel-p2', '');
+  head.append(s1, mid, s2);
+  const arena = el('div', 'card duel-arena');
+  view.append(head, arena);
+  root.appendChild(view);
+
+  function updateHead() {
+    s1.innerHTML = `\ud83d\udfe2 ${n1} \u2014 <b>${sess.w1}</b>`;
+    s2.innerHTML = `<b>${sess.w2}</b> \u2014 ${n2} \ud83d\udfe2`;
+    mid.textContent = t('duel.round') + ' ' + (sess.w1 + sess.w2 + sess.ties + 1);
+  }
+
+  function endRound(winner, board) {
+    if (winner === 1) sess.w1++; else if (winner === 2) sess.w2++; else sess.ties++;
+    updateHead();
+    if (winner) {
+      confetti.burst(0.5, 0.4, 90);
+      sfx.win();
+      const totalWins = store.get('duel_wins', 0) + 1;
+      store.set('duel_wins', totalWins);
+      addXp(15);
+      checkBadges();
+    } else {
+      sfx.beep();
+    }
+    board.innerHTML = '';
+    const msg = el('div', 'duel-result', winner === 0 ? t('duel.tie') : (winner === 1 ? n1 : n2) + ' ' + t('duel.winsRound'));
+    const row = el('div', 'overlay row');
+    row.style.justifyContent = 'center';
+    const again = el('button', 'btn', t('duel.rematch'));
+    again.addEventListener('click', () => { sfx.click(); arena.innerHTML = ''; updateHead(); g.run(arena, n1, n2, endRound); });
+    const back = el('button', 'btn ghost', t('duel.back'));
+    back.addEventListener('click', () => { sfx.click(); buildDuel(root); });
+    row.append(again, back);
+    board.append(msg, row);
+  }
+
+  updateHead();
+  g.run(arena, n1, n2, endRound);
+}
+
+function runReaction(arena, n1, n2, endRound) {
+  arena.innerHTML = '';
+  const state = { go: false, done: false, t0: 0, timer: null };
+  const info = el('div', 'duel-info', t('duel.reactionWait'));
+  const halves = el('div', 'duel-halves');
+  const h1 = el('button', 'duel-half left', `\ud83d\udfe2 ${n1}<small>A</small>`);
+  const h2 = el('button', 'duel-half right', `${n2}<small>L</small>`);
+  halves.append(h1, h2);
+  arena.append(info, halves);
+
+  function press(which) {
+    if (state.done) return;
+    if (!state.go) {
+      state.done = true;
+      clearInterval(state.timer);
+      info.textContent = t('duel.reactionEarly');
+      sfx.bad();
+      setTimeout(() => endRound(which === 1 ? 2 : 1, arena), 1400);
+      return;
+    }
+    state.done = true;
+    const dt = Date.now() - state.t0;
+    clearInterval(state.timer);
+    info.textContent = t('duel.reactionWin', { ms: dt });
+    endRound(which, arena);
+  }
+  h1.addEventListener('click', () => press(1));
+  h2.addEventListener('click', () => press(2));
+  const keyHandler = e => {
+    const k = e.key.toLowerCase();
+    if (k === 'a') press(1);
+    else if (k === 'l') press(2);
+  };
+  document.addEventListener('keydown', keyHandler);
+  const obs = new MutationObserver(() => {
+    if (!document.contains(arena)) {
+      document.removeEventListener('keydown', keyHandler);
+      clearInterval(state.timer);
+      obs.disconnect();
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+  state.timer = setTimeout(() => {
+    if (state.done) return;
+    state.go = true;
+    info.textContent = t('duel.reactionGo');
+    info.classList.add('go');
+    sfx.good();
+    state.t0 = Date.now();
+  }, 1200 + Math.random() * 2800);
+}
+
+function runTtt(arena, n1, n2, endRound) {
+  arena.innerHTML = '';
+  const board = Array(9).fill('');
+  let turn = 1;
+  const info = el('div', 'duel-info', '');
+  const grid = el('div', 'ttt-grid');
+  const cells = [];
+  const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function winnerOf(b) {
+    for (const [a, c, d] of LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+    return b.every(x => x) ? 'tie' : null;
+  }
+  function update() {
+    info.innerHTML = (turn === 1 ? '\u274c ' + n1 : '\u2b50 ' + n2) + ' \u2014 ' + t('duel.turn');
+  }
+  function play(i) {
+    if (board[i] || winnerOf(board)) return;
+    board[i] = turn === 1 ? 'X' : 'O';
+    cells[i].textContent = board[i];
+    cells[i].classList.add('taken', turn === 1 ? 'x' : 'o');
+    sfx.click();
+    const w = winnerOf(board);
+    if (w) {
+      grid.style.pointerEvents = 'none';
+      setTimeout(() => endRound(w === 'tie' ? 0 : turn, arena), 700);
+      return;
+    }
+    turn = turn === 1 ? 2 : 1;
+    update();
+  }
+  for (let i = 0; i < 9; i++) {
+    const c = el('button', 'ttt-cell');
+    c.addEventListener('click', () => play(i));
+    cells.push(c);
+    grid.appendChild(c);
+  }
+  update();
+  arena.append(info, grid);
+}
+
+function runC4(arena, n1, n2, endRound) {
+  arena.innerHTML = '';
+  const COLS = 7, ROWS = 6;
+  const board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+  let turn = 1;
+  const info = el('div', 'duel-info', '');
+  const grid = el('div', 'c4-grid');
+  const cellEls = [];
+  function winnerOf(b) {
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const v = b[r][c];
+      if (!v) continue;
+      for (const [dr, dc] of [[0,1],[1,0],[1,1],[1,-1]]) {
+        let n = 1;
+        while (true) {
+          const rr = r + dr * n, cc = c + dc * n;
+          if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS || b[rr][cc] !== v) break;
+          n++;
+        }
+        if (n >= 4) return v;
+      }
+    }
+    return b.every(row => row.every(x => x)) ? 'tie' : null;
+  }
+  function update() {
+    info.innerHTML = turn === 1 ? `\ud83d\udd34 ${n1} \u2014 ${t('duel.turn')}` : `\ud83d\udfe1 ${n2} \u2014 ${t('duel.turn')}`;
+  }
+  function drop(c) {
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (!board[r][c]) {
+        board[r][c] = turn;
+        const cell = cellEls[r * COLS + c];
+        cell.classList.add('p' + turn);
+        sfx.point();
+        const w = winnerOf(board);
+        if (w) {
+          grid.style.pointerEvents = 'none';
+          setTimeout(() => endRound(w === 'tie' ? 0 : turn, arena), 700);
+          return;
+        }
+        turn = turn === 1 ? 2 : 1;
+        update();
+        return;
+      }
+    }
+    sfx.bad();
+  }
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const cell = el('button', 'c4-cell');
+    cell.addEventListener('click', () => drop(c));
+    cellEls.push(cell);
+    grid.appendChild(cell);
+  }
+  update();
+  arena.append(info, grid);
+}
+
+function runMath(arena, n1, n2, endRound) {
+  arena.innerHTML = '';
+  const target = 5;
+  let s1 = 0, s2 = 0, turn = 1, locked = false;
+  const info = el('div', 'duel-info', t('duel.mathDesc'));
+  const score = el('div', 'duel-score', '');
+  const qbox = el('div', 'duel-math-q', '');
+  const opts = el('div', 'duel-math-opts');
+  arena.append(info, score, qbox, opts);
+
+  function updateScore() {
+    score.innerHTML = `\ud83d\udd34 ${n1} <b>${s1}</b> \u2014 <b>${s2}</b> ${n2} \ud83d\udfe1`;
+    info.innerHTML = (turn === 1 ? '\ud83d\udd34 ' + n1 : '\ud83d\udfe1 ' + n2) + ' \u2014 ' + t('duel.turn');
+  }
+  function newQ() {
+    locked = false;
+    opts.innerHTML = '';
+    const ops = [['+', (a, b) => a + b], ['\u2212', (a, b) => a - b], ['\u00d7', (a, b) => a * b]];
+    const [sym, fn] = ops[Math.floor(Math.random() * ops.length)];
+    let a, b;
+    if (sym === '\u00d7') { a = 2 + Math.floor(Math.random() * 11); b = 2 + Math.floor(Math.random() * 11); }
+    else { a = 10 + Math.floor(Math.random() * 80); b = 1 + Math.floor(Math.random() * 40); }
+    const res = fn(a, b);
+    qbox.textContent = `${a} ${sym} ${b} = ?`;
+    const answers = shuffle([res, res + 1 + Math.floor(Math.random() * 4), res - 1 - Math.floor(Math.random() * 4), res + 5 + Math.floor(Math.random() * 6)]);
+    answers.forEach(v => {
+      const b2 = el('button', 'btn quiz-opt', String(v));
+      b2.addEventListener('click', () => {
+        if (locked) return;
+        locked = true;
+        if (v === res) {
+          if (turn === 1) s1++; else s2++;
+          b2.classList.add('correct');
+          sfx.good();
+        } else {
+          if (turn === 1) s2++; else s1++;
+          b2.classList.add('wrong');
+          sfx.bad();
+        }
+        updateScore();
+        if (s1 >= target) { setTimeout(() => endRound(1, arena), 600); return; }
+        if (s2 >= target) { setTimeout(() => endRound(2, arena), 600); return; }
+        turn = turn === 1 ? 2 : 1;
+        setTimeout(newQ, 500);
+      });
+      opts.appendChild(b2);
+    });
+  }
+  updateScore();
+  newQ();
+}
+
 /* ===== js/main.js ===== */
 particles.init();
+
+const splash = document.getElementById('splash');
+if (splash) {
+  const dismiss = () => {
+    splash.classList.add('hide');
+    setTimeout(() => splash.remove(), 650);
+    document.removeEventListener('keydown', keyGo);
+  };
+  const keyGo = e => { if (e.key === 'Enter' || e.key === ' ') dismiss(); };
+  document.getElementById('splash-btn').addEventListener('click', dismiss);
+  document.addEventListener('keydown', keyGo);
+}
 
 let currentShell = null;
 
@@ -3676,6 +6275,11 @@ function route() {
   if (hash === '#quiz') {
     document.body.dataset.view = 'quiz';
     buildQuizWorld(root);
+    return;
+  }
+  if (hash === '#duel') {
+    document.body.dataset.view = 'duel';
+    buildDuel(root);
     return;
   }
   if (hash === '#settings') {

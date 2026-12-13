@@ -10,9 +10,22 @@ import { buildHome, buildGames, challengeOfTheDay } from './home.js';
 import { buildSettingsView } from './settings.js';
 import { buildProfileView } from './profile-view.js';
 import { buildLeaderboardView } from './leaderboard.js';
+import { buildDuel } from './duel.js';
 import { store } from './storage.js';
 
 particles.init();
+
+const splash = document.getElementById('splash');
+if (splash) {
+  const dismiss = () => {
+    splash.classList.add('hide');
+    setTimeout(() => splash.remove(), 650);
+    document.removeEventListener('keydown', keyGo);
+  };
+  const keyGo = e => { if (e.key === 'Enter' || e.key === ' ') dismiss(); };
+  document.getElementById('splash-btn').addEventListener('click', dismiss);
+  document.addEventListener('keydown', keyGo);
+}
 
 let currentShell = null;
 
@@ -35,6 +48,11 @@ function route() {
   if (hash === '#quiz') {
     document.body.dataset.view = 'quiz';
     buildQuizWorld(root);
+    return;
+  }
+  if (hash === '#duel') {
+    document.body.dataset.view = 'duel';
+    buildDuel(root);
     return;
   }
   if (hash === '#settings') {

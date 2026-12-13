@@ -1,7 +1,7 @@
 import { CATEGORIES, QUESTIONS } from './data.js';
 import { shuffle } from '../storage.js';
 import { t, tv } from '../i18n.js';
-import { el, toast } from '../ui.js';
+import { el, toast, confetti } from '../ui.js';
 import { sfx } from '../audio.js';
 import { settings } from '../settings.js';
 import { getQuizBest, setQuizBest, recordQuiz, markPerfectQuiz, checkBadges } from '../profile.js';
@@ -95,6 +95,8 @@ function runQuiz(root, cat, diff, challenge) {
   if (pool.length < 5) pool = QUESTIONS.filter(q => q.cat === cat.id);
   const qs = shuffle(pool).slice(0, Math.min(10, pool.length));
   let idx = 0, correct = 0, timerId = null, timeLeft = timePerQ, answered = false;
+  let fiftyUsed = false, skipUsed = false;
+  const history = [];
 
   const view = el('div', 'view quiz-play');
   const head = el('div', 'quiz-head');
@@ -104,9 +106,38 @@ function runQuiz(root, cat, diff, challenge) {
   const bar = el('div', 'timerbar');
   const barFill = el('div', '');
   bar.appendChild(barFill);
+  const help = el('div', 'quiz-help');
+  const fiftyBtn = el('button', 'btn ghost small', '50/50');
+  const skipBtn = el('button', 'btn ghost small', '⏭️ ' + t('quiz.skip'));
+  fiftyBtn.addEventListener('click', () => {
+    if (fiftyUsed || answered) return;
+    fiftyUsed = true;
+    fiftyBtn.disabled = true;
+    const q = qs[idx];
+    const wrong = q.o.map((_, i) => i).filter(i => i !== q.a);
+    shuffle(wrong).slice(0, 2).forEach(i => {
+      const b = qbox.querySelectorAll('.quiz-opt')[i];
+      b.disabled = true;
+      b.classList.add('removed');
+    });
+    sfx.click();
+  });
+  skipBtn.addEventListener('click', () => {
+    if (skipUsed || answered) return;
+    skipUsed = true;
+    skipBtn.disabled = true;
+    clearInterval(timerId);
+    answered = true;
+    history.push({ q: qs[idx], picked: -2, ok: false, skipped: true });
+    sfx.click();
+    idx++;
+    if (idx < qs.length) showQuestion();
+    else finish();
+  });
+  help.append(fiftyBtn, skipBtn);
   head.append(prog, scoreLbl, timerLbl);
   const qbox = el('div', 'card quiz-qbox');
-  view.append(head, bar, qbox);
+  view.append(head, bar, help, qbox);
   root.appendChild(view);
 
   function updateHead() {
@@ -136,6 +167,8 @@ function runQuiz(root, cat, diff, challenge) {
 
   function showQuestion() {
     answered = false;
+    fiftyBtn.disabled = fiftyUsed;
+    skipBtn.disabled = skipUsed;
     const q = qs[idx];
     qbox.innerHTML = '';
     qbox.appendChild(el('div', 'quiz-q', tv(q.q)));
@@ -160,6 +193,7 @@ function runQuiz(root, cat, diff, challenge) {
 
   function reveal(picked, timedOut) {
     const q = qs[idx];
+    history.push({ q, picked: timedOut ? -1 : picked, ok: picked === q.a, skipped: false });
     const buttons = qbox.querySelectorAll('.quiz-opt');
     buttons.forEach((b, i) => {
       b.disabled = true;
@@ -186,7 +220,7 @@ function runQuiz(root, cat, diff, challenge) {
 
   function finish() {
     clearInterval(timerId);
-    const total = qs.length;
+    const total = history.length || qs.length;
     const pct = Math.round(correct / total * 100);
     const isRec = setQuizBest(cat.id, correct, total, pct);
     if (pct === 100) markPerfectQuiz();
@@ -212,9 +246,24 @@ function runQuiz(root, cat, diff, challenge) {
     backBtn.addEventListener('click', () => { sfx.click(); buildQuizWorld(root); });
     row.append(replay, backBtn);
     card.append(ring, summary, row);
+    if (history.length) {
+      const revTitle = el('h3', 'section-title', '📋 ' + t('quiz.review'));
+      const rev = el('div', 'quiz-review');
+      history.forEach((h, i) => {
+        const item = el('div', 'card rev-item' + (h.skipped ? ' skipped' : h.ok ? ' ok' : ' ko'));
+        const yourA = h.skipped ? '⏭️ ' + t('quiz.skipped') : h.picked === -1 ? '⏱️ ' + t('quiz.timesUp') : LETTERS[h.picked] + '. ' + tv(h.q.o[h.picked]);
+        item.innerHTML = `<div class="rev-q"><b>${i + 1}.</b> ${tv(h.q.q)}</div>
+          <div class="rev-a"><span>${h.ok ? '✅' : '❌'} ${yourA}</span></div>
+          <div class="rev-a good"><span>✅ ${LETTERS[h.q.a]}. ${tv(h.q.o[h.q.a])}</span></div>
+          <div class="rev-exp">${tv(h.q.e)}</div>`;
+        rev.appendChild(item);
+      });
+      res.append(revTitle, rev);
+    }
     res.appendChild(card);
     root.appendChild(res);
     sfx.win();
+    if (pct >= 80) confetti.burst(0.5, 0.35, 120);
   }
 
   showQuestion();

@@ -8,7 +8,7 @@ export const AVATARS = ['🦊', '🐼', '🐸', '🦄', '🐲', '👾', '🤖', 
 const DEFAULT_PROFILE = {
   pseudo: 'Joueur', avatar: '🦊', xp: 0, played: 0, wins: 0,
   quizPlayed: 0, quizCorrect: 0, quizTotal: 0,
-  history: [], created: Date.now(),
+  history: [], created: Date.now(), streak: 0,
 };
 
 export function getProfile() {
@@ -91,6 +91,10 @@ export const BADGES = [
   { id: 'snakemaster', icon: '🐍', name: { fr: 'Maître Serpent', en: 'Snake Master', ar: 'سيد الأفعى' }, desc: { fr: '50 points à Snake', en: 'Score 50 in Snake', ar: '50 نقطة في الأفعى' }, test: () => getBest('snake') >= 50 },
   { id: 'brickmaster', icon: '🧱', name: { fr: 'Casse-briques', en: 'Brick Breaker', ar: 'حاطط الطوب' }, desc: { fr: 'Vaincre Breakout', en: 'Beat Breakout', ar: 'اكسبريك بريك آوت' }, test: () => getBest('breakout') >= 440 },
   { id: 'flappy10', icon: '🐦', name: { fr: 'Envolée', en: 'Flyer', ar: 'طائر' }, desc: { fr: '10 obstacles à Flappy', en: 'Pass 10 pipes in Flappy', ar: '10 عقبات في فلابي' }, test: () => getBest('flappy') >= 10 },
+  { id: 'duelist', icon: '⚔️', name: { fr: 'Duéliste', en: 'Duelist', ar: 'مبارز' }, desc: { fr: 'Gagner un duel', en: 'Win a duel', ar: 'افز مباربة' }, test: () => store.get('duel_wins', 0) >= 1 },
+  { id: 'collector', icon: '🎮', name: { fr: 'Collectionneur', en: 'Collector', ar: 'جامع' }, desc: { fr: 'Jouer à 16 jeux différents', en: 'Play 16 different games', ar: 'العب 16 لعبة مختلفة' }, test: p => new Set((p.history || []).filter(h => !h.quiz).map(h => h.g)).size >= 16 },
+  { id: 'quiz50', icon: '🎯', name: { fr: 'Puits de science', en: 'Brainiac', ar: 'عالم عظيم' }, desc: { fr: 'Terminer 50 quiz', en: 'Finish 50 quizzes', ar: 'أكمل 50 كويزات' }, test: p => p.quizPlayed >= 50 },
+  { id: 'streak7', icon: '🔥', name: { fr: 'Fidèle', en: 'Loyal', ar: 'وفي' }, desc: { fr: 'Récompense quotidienne 7 jours de suite', en: '7-day daily reward streak', ar: 'مكافأة يومية 7 أيام' }, test: p => (p.streak || 0) >= 7 },
 ];
 
 function perfectQuiz() {
@@ -122,6 +126,7 @@ export function claimDaily() {
   const xp = 20 + Math.min(30, streak * 5);
   store.set('daily_last', today);
   store.set('daily_streak', streak);
+  saveProfile({ ...getProfile(), streak });
   addXp(xp, true);
   checkBadges();
   return { ok: true, xp, streak };

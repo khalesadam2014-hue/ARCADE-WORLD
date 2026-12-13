@@ -1,6 +1,6 @@
 import { store } from './storage.js';
 import { applyLang, t } from './i18n.js';
-import { setVolume, refreshMusic, ensureAudio } from './audio.js';
+import { setVolume, refreshMusic, ensureAudio, sfx } from './audio.js';
 import { particles } from './ui.js';
 
 export const settings = {
@@ -176,6 +176,61 @@ export function buildSettingsView(root, rerender) {
   r = S('set.language'); r.appendChild(select('set_lang', cur('set_lang') ?? 'fr',
     [['fr', 'Français'], ['en', 'English'], ['ar', 'العربية']]));
   cLang.appendChild(r);
+
+  const cData = card('set.data', '');
+  const dataRow = document.createElement('div');
+  dataRow.className = 'overlay row';
+  dataRow.style.flexWrap = 'wrap';
+  const expBtn = document.createElement('button');
+  expBtn.className = 'btn ghost';
+  expBtn.textContent = '⬇️ ' + t('set.export');
+  expBtn.addEventListener('click', () => {
+    const data = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('naw_')) data[k] = localStorage.getItem(k);
+      }
+    } catch (e) {}
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'neon-arcade-world-sauvegarde.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    import('./ui.js').then(({ toast }) => toast(t('set.exportOk')));
+  });
+  const impBtn = document.createElement('button');
+  impBtn.className = 'btn ghost';
+  impBtn.textContent = '⬆️ ' + t('set.import');
+  const impInput = document.createElement('input');
+  impInput.type = 'file';
+  impInput.accept = 'application/json,.json';
+  impInput.style.display = 'none';
+  impBtn.addEventListener('click', () => { sfx.click(); impInput.click(); });
+  impInput.addEventListener('change', () => {
+    const f = impInput.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const data = JSON.parse(rd.result);
+        let n = 0;
+        for (const [k, v] of Object.entries(data)) {
+          if (k.startsWith('naw_') && typeof v === 'string') { localStorage.setItem(k, v); n++; }
+        }
+        if (!n) throw new Error('empty');
+        import('./ui.js').then(({ toast }) => toast(t('set.importOk', { n })));
+        setTimeout(() => location.reload(), 900);
+      } catch (e) {
+        import('./ui.js').then(({ toast }) => toast(t('set.importBad')));
+      }
+    };
+    rd.readAsText(f);
+  });
+  dataRow.append(expBtn, impBtn, impInput);
+  cData.appendChild(dataRow);
 
   const danger = document.createElement('div');
   danger.className = 'card set-card';
