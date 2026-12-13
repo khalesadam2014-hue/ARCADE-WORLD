@@ -1,3 +1,5 @@
+import { sfx } from '../audio.js';
+
 const isTouch = 'ontouchstart' in window;
 
 function addDpadIfTouch(shell, fn) {
