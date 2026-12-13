@@ -758,7 +758,7 @@ const DICT = {
     'duel.reactionEarly': 'Trop tôt ! L’adversaire marque la manche.',
     'duel.reactionWin': '{ms} ms — bien joué !',
     'duel.mathDesc': 'À tour de rôle : bonne réponse = 1 point, mauvaise = 1 point à l’adversaire. Premier à 5.',
-    'set.data': '💾 Données', 'set.export': 'Exporter la sauvegarde', 'set.import': 'Importer une sauvegarde',
+    'set.data': '💾 Données', 'set.mobile': '📱 Ouvrir sur mobile', 'set.mobileSub': 'Scannez ce code avec l’appareil photo de votre téléphone pour jouer sur mobile.', 'set.export': 'Exporter la sauvegarde', 'set.import': 'Importer une sauvegarde',
     'set.exportOk': 'Sauvegarde téléchargée', 'set.importOk': 'Sauvegarde importée ({n} éléments). Rechargement…',
     'set.importBad': 'Fichier de sauvegarde invalide',
     'quiz.skip': 'Passer', 'quiz.review': 'Bilan du quiz', 'quiz.skipped': 'Question passée',
@@ -838,7 +838,7 @@ const DICT = {
     'duel.reactionEarly': 'Too early! Opponent takes the round.',
     'duel.reactionWin': '{ms} ms — well played!',
     'duel.mathDesc': 'Take turns: correct = 1 point, wrong = 1 point to your opponent. First to 5.',
-    'set.data': '💾 Data', 'set.export': 'Export save', 'set.import': 'Import save',
+    'set.data': '💾 Data', 'set.mobile': '📱 Open on mobile', 'set.mobileSub': 'Scan this code with your phone camera to play on mobile.', 'set.export': 'Export save', 'set.import': 'Import save',
     'set.exportOk': 'Save downloaded', 'set.importOk': 'Save imported ({n} items). Reloading…',
     'set.importBad': 'Invalid save file',
     'quiz.skip': 'Skip', 'quiz.review': 'Quiz review', 'quiz.skipped': 'Question skipped',
@@ -918,7 +918,7 @@ const DICT = {
     'duel.reactionEarly': 'مبكر جداً! الخصم يفوز بالجولة.',
     'duel.reactionWin': '{ms} م.ث — أحسنت!',
     'duel.mathDesc': 'بالتبادل: إجابة صحيحة = نقطة، خاطئة = نقطة للخصم. أول من يصل إلى 5.',
-    'set.data': '💾 البيانات', 'set.export': 'تصدير الحفظ', 'set.import': 'استيراد حفظ',
+    'set.data': '💾 البيانات', 'set.mobile': '📱 العب على الجوال', 'set.mobileSub': 'امسح هذا الرمز بكاميرا هاتفك للعب على الجوال.', 'set.export': 'تصدير الحفظ', 'set.import': 'استيراد حفظ',
     'set.exportOk': 'تم تنزيل الحفظ', 'set.importOk': 'تم استيراد الحفظ ({n} عنصراً). جارٍ إعادة التحميل…',
     'set.importBad': 'ملف حفظ غير صالح',
     'quiz.skip': 'تخطي', 'quiz.review': 'مراجعة الكويز', 'quiz.skipped': 'تم تخطي السؤال',
@@ -1166,6 +1166,36 @@ const particles = (() => {
   };
 })();
 
+/* ===== js/qr.js ===== */
+const MOBILE_URL = 'https://khalesadam2014-hue.github.io/ARCADE-WORLD/';
+
+const QR_ROWS = '111111101100011011010111001111111|100000101110010010100111101000001|101110100000100011010000101011101|101110101000101010001110001011101|101110100010101001001001101011101|100000100001111000111110101000001|111111101010101010101010101111111|000000001000101001001011100000000|101101110110001011011101001001011|010000000001000010110001001101101|010110100011001011001111001111001|001000001001111100110000111101011|111000101110100100100111110001000|110110010101000010100010001100110|100111100100001110100010101110100|111101010000001010011110011101100|010101100011111100110111011011100|000111010001101101000011111011011|001111100110001101000000000110110|011011001010011110011001010010011|101111101011011100110000000011100|111110011100100101100100000000001|000111100001111011000011000110011|010000001111100010001010101101011|100100111100011101011010111110000|000000001010001101111101100011010|111111101010001000011001101010000|100000101001001110001101100011100|101110100111101001011011111110100|101110101000110000100010000101101|101110101001011000000100001101000|100000100001011111100011001111001|111111101010010111110101000010100'.split('|');
+
+function qrCanvas(size = 210) {
+  const count = QR_ROWS.length;
+  const quiet = 4;
+  const cell = Math.max(2, Math.floor(size / (count + quiet * 2)));
+  const dim = (count + quiet * 2) * cell;
+  const cv = document.createElement('canvas');
+  cv.width = dim;
+  cv.height = dim;
+  cv.style.width = Math.min(size, dim) + 'px';
+  cv.style.height = Math.min(size, dim) + 'px';
+  cv.style.background = '#ffffff';
+  cv.style.borderRadius = '8px';
+  cv.style.padding = '6px';
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, dim, dim);
+  ctx.fillStyle = '#000000';
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (QR_ROWS[r][c] === '1') ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+    }
+  }
+  return cv;
+}
+
 /* ===== js/settings.js ===== */
 const settings = {
   get theme() { return store.get('set_theme', 'neon-dark'); },
@@ -1395,6 +1425,16 @@ function buildSettingsView(root, rerender) {
   });
   dataRow.append(expBtn, impBtn, impInput);
   cData.appendChild(dataRow);
+
+  const cMobile = card('set.mobile', 'set.mobileSub');
+  const qrWrap = document.createElement('div');
+  qrWrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0;';
+  qrWrap.appendChild(qrCanvas(200));
+  const urlLabel = document.createElement('code');
+  urlLabel.textContent = MOBILE_URL;
+  urlLabel.style.cssText = 'font-size:.85rem;color:var(--muted);word-break:break-all;text-align:center;max-width:100%;';
+  qrWrap.appendChild(urlLabel);
+  cMobile.appendChild(qrWrap);
 
   const danger = document.createElement('div');
   danger.className = 'card set-card';

@@ -2,6 +2,7 @@ import { store } from './storage.js';
 import { applyLang, t } from './i18n.js';
 import { setVolume, refreshMusic, ensureAudio, sfx } from './audio.js';
 import { particles } from './ui.js';
+import { qrCanvas, MOBILE_URL } from './qr.js';
 
 export const settings = {
   get theme() { return store.get('set_theme', 'neon-dark'); },
@@ -231,6 +232,16 @@ export function buildSettingsView(root, rerender) {
   });
   dataRow.append(expBtn, impBtn, impInput);
   cData.appendChild(dataRow);
+
+  const cMobile = card('set.mobile', 'set.mobileSub');
+  const qrWrap = document.createElement('div');
+  qrWrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0;';
+  qrWrap.appendChild(qrCanvas(200));
+  const urlLabel = document.createElement('code');
+  urlLabel.textContent = MOBILE_URL;
+  urlLabel.style.cssText = 'font-size:.85rem;color:var(--muted);word-break:break-all;text-align:center;max-width:100%;';
+  qrWrap.appendChild(urlLabel);
+  cMobile.appendChild(qrWrap);
 
   const danger = document.createElement('div');
   danger.className = 'card set-card';

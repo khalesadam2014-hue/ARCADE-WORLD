@@ -8,6 +8,7 @@ const ORDER = [
   'js/i18n.js',
   'js/audio.js',
   'js/ui.js',
+  'js/qr.js',
   'js/settings.js',
   'js/profile.js',
   'js/games/shell.js',
