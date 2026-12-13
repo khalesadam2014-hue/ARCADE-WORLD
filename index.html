@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="neon-dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="description" content="NEON ARCADE WORLD — Plateforme de mini-jeux et de quiz">
+<title>NEON ARCADE WORLD</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%B9%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+<div id="app">
+  <header id="topbar">
+    <button class="icon-btn" id="menu-toggle" aria-label="Menu">☰</button>
+    <a href="#home" class="logo" id="logo">
+      <span class="logo-icon">🕹️</span>
+      <span class="logo-text">NEON <b>ARCADE</b> WORLD</span>
+    </a>
+    <nav id="main-nav">
+      <a href="#home" data-i18n="nav.home">Accueil</a>
+      <a href="#games" data-i18n="nav.games">Jeux</a>
+      <a href="#quiz" data-i18n="nav.quiz">Quiz World</a>
+      <a href="#leaderboard" data-i18n="nav.leaderboard">Classement</a>
+    </nav>
+    <div class="topbar-actions">
+      <div class="search-box">
+        <input type="search" id="search-input" data-i18n-placeholder="nav.search" placeholder="Rechercher un jeu…">
+        <span class="search-ico">🔎</span>
+      </div>
+      <div class="theme-picker" id="theme-picker" title="Thème">
+        <button class="icon-btn" id="theme-btn" aria-label="Thème">🎨</button>
+        <div class="theme-menu" id="theme-menu">
+          <button data-theme-val="neon-dark"><span class="swatch sw-neon"></span><span data-i18n="theme.neonDark">Neon Dark</span></button>
+          <button data-theme-val="white-clean"><span class="swatch sw-white"></span><span data-i18n="theme.whiteClean">White Clean</span></button>
+          <button data-theme-val="arcade-classic"><span class="swatch sw-retro"></span><span data-i18n="theme.arcadeClassic">Arcade Classic</span></button>
+          <button data-theme-val="cyberpunk"><span class="swatch sw-cyber"></span><span data-i18n="theme.cyberpunk">Cyberpunk</span></button>
+        </div>
+      </div>
+      <a href="#profile" class="icon-btn" id="profile-btn" title="Profil" aria-label="Profil">👤</a>
+      <a href="#settings" class="icon-btn" id="settings-btn" title="Paramètres" aria-label="Paramètres">⚙️</a>
+    </div>
+  </header>
+
+  <main id="view-root"></main>
+
+  <footer id="footer">
+    <span>NEON ARCADE WORLD © 2025</span>
+    <button id="home-return" data-i18n="nav.backHome">⌂ Retour à l'accueil</button>
+  </footer>
+</div>
+
+<div id="toast-root" aria-live="polite"></div>
+<div id="modal-root"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
